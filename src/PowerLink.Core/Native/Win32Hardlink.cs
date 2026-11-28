@@ -30,7 +30,7 @@ public static class Win32Hardlink
         {
             var err = Marshal.GetLastWin32Error();
             throw new IOException(
-                $"CreateHardLink failed: '{newLinkPath}' -> '{existingFilePath}' (Win32 error {err}: {new Win32Exception(err).Message})",
+                $"CreateHardLink 创建硬链接失败：'{newLinkPath}' -> '{existingFilePath}'（Win32 错误 {err}：{new Win32Exception(err).Message}）",
                 err);
         }
     }
@@ -55,7 +55,7 @@ public static class Win32Hardlink
         {
             var err = Marshal.GetLastWin32Error();
             throw new IOException(
-                $"GetFileInformationByHandle failed (Win32 error {err}: {new Win32Exception(err).Message})",
+                $"GetFileInformationByHandle 失败（Win32 错误 {err}：{new Win32Exception(err).Message}）",
                 err);
         }
 
@@ -120,7 +120,7 @@ public static class Win32Hardlink
             }
             if (handle == InvalidHandle)
                 throw new IOException(
-                    $"FindFirstFileNameW failed for '{path}' (Win32 error {err}: {new Win32Exception(err).Message})",
+                    $"FindFirstFileNameW 失败：'{path}'（Win32 错误 {err}：{new Win32Exception(err).Message}）",
                     err);
         }
         firstLink = buffer.ToString();
@@ -153,7 +153,7 @@ public static class Win32Hardlink
             return false;
         }
         throw new IOException(
-            $"FindNextFileNameW failed (Win32 error {err}: {new Win32Exception(err).Message})",
+            $"FindNextFileNameW 失败（Win32 错误 {err}：{new Win32Exception(err).Message}）",
             err);
     }
 

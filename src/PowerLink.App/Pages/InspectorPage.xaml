@@ -31,11 +31,7 @@
 
         <TextBlock Grid.Row="0" Text="链接检查器" Style="{ThemeResource TitleTextBlockStyle}"/>
         <TextBlock Grid.Row="1" TextWrapping="Wrap" Opacity="0.7"
-                   Text="在扫描的文件夹中查找硬链接（磁盘上同一文件有多个名字）和目录联接（目录指针）。扫描控件下方的标签页可分别查看。"/>
-
-        <InfoBar Grid.Row="2" IsOpen="True" IsClosable="False" Severity="Informational"
-                 Title="什么是硬链接？什么是目录联接？"
-                 Message="硬链接 = 同一 NTFS 卷上一个文件有多个名字；删除其中一个名字后数据会保留到最后一个名字消失。目录联接 = 指向另一个本地文件夹的目录指针；删除联接永远不会影响目标内容。"/>
+                   Text="在扫描的文件夹中查找硬链接（磁盘上同一文件有多个名字）和目录联接（目录指针）。在下方折叠面板中可分别查看。"/>
 
         <Grid Grid.Row="3" ColumnSpacing="8">
             <Grid.ColumnDefinitions>
@@ -124,7 +120,7 @@
             <StackPanel Spacing="12">
                 <Expander HorizontalAlignment="Stretch"
                           HorizontalContentAlignment="Stretch"
-                          IsExpanded="True">
+                          IsExpanded="{x:Bind ViewModel.HardlinksExpanded, Mode=OneWay}">
                     <Expander.Header>
                         <TextBlock Text="{x:Bind ViewModel.HardlinksHeader, Mode=OneWay}"
                                    Style="{ThemeResource SubtitleTextBlockStyle}"/>
@@ -140,7 +136,7 @@
                                             <TextBlock Opacity="0.6" Text=" · "/>
                                             <TextBlock FontWeight="SemiBold"
                                                        Text="{x:Bind FileSize, Converter={StaticResource BytesToHuman}}"/>
-                                            <TextBlock Opacity="0.6" Text=" · 可节省 "/>
+                                            <TextBlock Opacity="0.6" Text=" · 已节省 "/>
                                             <TextBlock FontWeight="SemiBold"
                                                        Foreground="{ThemeResource SystemAccentColor}"
                                                        Text="{x:Bind SavedBytes, Converter={StaticResource BytesToHuman}}"/>
@@ -178,7 +174,7 @@
 
                 <Expander HorizontalAlignment="Stretch"
                           HorizontalContentAlignment="Stretch"
-                          IsExpanded="True">
+                          IsExpanded="{x:Bind ViewModel.JunctionsExpanded, Mode=OneWay}">
                     <Expander.Header>
                         <TextBlock Text="{x:Bind ViewModel.JunctionsHeader, Mode=OneWay}"
                                    Style="{ThemeResource SubtitleTextBlockStyle}"/>
@@ -214,12 +210,24 @@
                                         </StackPanel>
                                         <StackPanel Grid.Column="1" Orientation="Horizontal" Spacing="6"
                                                     VerticalAlignment="Center">
+                                            <TextBlock Text="已在台账" Opacity="0.6"
+                                                       VerticalAlignment="Center"
+                                                       Visibility="{x:Bind InLedgerTextVisibility}"/>
+                                            <Button Command="{Binding ElementName=PageRoot, Path=ViewModel.AddToLedgerCommand}"
+                                                    CommandParameter="{x:Bind}"
+                                                    Visibility="{x:Bind AddButtonVisibility}"
+                                                    ToolTipService.ToolTip="把该联接加入台账（只写记录，不修改磁盘）">
+                                                <StackPanel Orientation="Horizontal" Spacing="6">
+                                                    <SymbolIcon Symbol="Add"/>
+                                                    <TextBlock Text="加入台账"/>
+                                                </StackPanel>
+                                            </Button>
                                             <Button Command="{Binding ElementName=PageRoot, Path=ViewModel.RepairJunctionCommand}"
                                                     CommandParameter="{x:Bind}"
-                                                    ToolTipService.ToolTip="为此联接选择新的目标。">
+                                                    ToolTipService.ToolTip="更改该联接指向的目标文件夹（不删除、不修改原目标内容）">
                                                 <StackPanel Orientation="Horizontal" Spacing="6">
                                                     <SymbolIcon Symbol="Repair"/>
-                                                    <TextBlock Text="修复…"/>
+                                                    <TextBlock Text="更改目标"/>
                                                 </StackPanel>
                                             </Button>
                                             <Button Command="{Binding ElementName=PageRoot, Path=ViewModel.DeleteJunctionCommand}"

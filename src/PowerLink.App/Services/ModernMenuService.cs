@@ -4,7 +4,7 @@ using Windows.Management.Deployment;
 namespace PowerLink.App.Services;
 
 /// <summary>
-/// Registers PowerLink's Windows 11 top-section ("modern") context menu
+/// Registers PowerLink-CN's Windows 11 top-section ("modern") context menu
 /// via PackageManager. No signing required in Developer Mode — the manifest
 /// lives next to the app and is registered as a layout package.
 /// </summary>

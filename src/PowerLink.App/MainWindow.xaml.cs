@@ -18,7 +18,7 @@ public sealed partial class MainWindow : Window
     {
         _preset = preset;
         InitializeComponent();
-        Title = "PowerLink";
+        Title = "PowerLink-CN";
         SetWindowIcon();
         SetWindowSize();
         SetMicaBackdrop();
@@ -198,6 +198,7 @@ public sealed partial class MainWindow : Window
             "clone" => typeof(ClonePage),
             "junction" => typeof(JunctionPage),
             "inspector" => typeof(InspectorPage),
+            "history" => typeof(HistoryPage),
             "settings" => typeof(SettingsPage),
             _ => null,
         };

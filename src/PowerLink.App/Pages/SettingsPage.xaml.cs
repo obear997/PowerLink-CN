@@ -42,8 +42,8 @@ public sealed partial class SettingsPage : Page
                 + Environment.NewLine + Environment.NewLine
                 + list
                 + Environment.NewLine + Environment.NewLine
-                + "PowerLink 用一个带前导空格的名字注册，以便排在最前 —— 但排在 "
-                + "第 15 位之后的处理程序会被静默丢弃。仍然安装吗？",
+                + "PowerLink-CN 用一个带前导空格的名字注册，以便排在最前 —— 但排在"
+                + "第 15 位之后的处理程序会被系统忽略。仍要安装吗？",
             PrimaryButtonText = "安装叠加图标",
             CloseButtonText = "取消",
             DefaultButton = ContentDialogButton.Close,

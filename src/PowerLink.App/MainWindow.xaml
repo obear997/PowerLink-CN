@@ -4,7 +4,7 @@
     xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:PowerLink.App"
-    Title="PowerLink">
+    Title="PowerLink-CN">
 
     <NavigationView x:Name="Nav"
                     IsBackButtonVisible="Collapsed"
@@ -32,6 +32,11 @@
             <NavigationViewItem Content="检查器" Tag="inspector">
                 <NavigationViewItem.Icon>
                     <SymbolIcon Symbol="Find"/>
+                </NavigationViewItem.Icon>
+            </NavigationViewItem>
+            <NavigationViewItem Content="链接台账" Tag="history">
+                <NavigationViewItem.Icon>
+                    <SymbolIcon Symbol="Clock"/>
                 </NavigationViewItem.Icon>
             </NavigationViewItem>
             <NavigationViewItem Content="设置" Tag="settings">

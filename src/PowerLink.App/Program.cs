@@ -79,7 +79,7 @@ public static class Program
             {
                 var logPath = Path.Combine(
                     Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-                    "PowerLink", "shell-junction-error.log");
+                    "PowerLink-CN", "shell-junction-error.log");
                 Directory.CreateDirectory(Path.GetDirectoryName(logPath)!);
                 File.AppendAllText(logPath,
                     $"[{DateTime.UtcNow:O}] {hookName} EnsureJunction 失败：{ex}{Environment.NewLine}");

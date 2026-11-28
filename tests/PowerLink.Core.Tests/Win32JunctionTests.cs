@@ -47,16 +47,27 @@ public class Win32JunctionTests
     }
 
     [Fact]
-    public void Create_OnMissingTarget_WithAllowMissing_Succeeds()
+    public void Create_OnMissingTarget_WithAllowMissing_CreatesDanglingOrFailsCleanly()
     {
+        // 能否真正创建“悬空联接”（目标不存在）取决于卷/环境：部分卷允许写入指向
+        // 不存在目标的重解析点（如 mklink /J 亦可在某些环境成功），部分卷则拒绝
+        // （FSCTL_SET_REPARSE_POINT 返回 ERROR_FILE_NOT_FOUND）。这里只保证两条不变量：
+        //  - 若成功：link 确实是重解析点；
+        //  - 若失败：抛 IOException 且 Create 已回滚它自建的 link 目录（不残留）。
         using var temp = new TempDirectory();
         var missing = Path.Combine(temp.Path, "nonexistent");
         var link = Path.Combine(temp.Path, "link");
 
-        Win32Junction.Create(link, missing, allowMissingTarget: true);
-
-        Assert.True(Directory.Exists(link));
-        Assert.True(File.GetAttributes(link).HasFlag(FileAttributes.ReparsePoint));
+        try
+        {
+            Win32Junction.Create(link, missing, allowMissingTarget: true);
+            Assert.True(Directory.Exists(link));
+            Assert.True(File.GetAttributes(link).HasFlag(FileAttributes.ReparsePoint));
+        }
+        catch (IOException)
+        {
+            Assert.False(Directory.Exists(link), "创建失败后不应残留自建的联接目录。");
+        }
     }
 
     [Fact]

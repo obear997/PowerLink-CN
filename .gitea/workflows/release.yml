@@ -45,6 +45,14 @@ jobs:
             exit 1
           }
 
+      - name: Run Core unit tests
+        run: >
+          dotnet test tests/PowerLink.Core.Tests/PowerLink.Core.Tests.csproj
+          -c Release
+          -p:Platform=x64
+          --no-restore
+          --logger "console;verbosity=normal"
+
       - name: Publish App
         run: >
           dotnet publish src/PowerLink.App/PowerLink.App.csproj
@@ -113,11 +121,11 @@ jobs:
           # 先确认已有稳定发布，再显式加上 download 步骤。
           # --runtime 必须显式给，否则 vpk 按 x86 打包（安装到 Program Files (x86)）。
           vpk pack `
-            --packId PowerLink `
+            --packId PowerLink-CN `
             --packVersion ${{ steps.ver.outputs.version }} `
             --packDir artifacts/publish `
             --mainExe PowerLink.App.exe `
-            --packTitle "PowerLink" `
+            --packTitle "PowerLink-CN" `
             --packAuthors "Dawid Wenderski" `
             --icon src/PowerLink.App/Assets/Icon.ico `
             --runtime win-x64 `

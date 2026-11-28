@@ -38,7 +38,7 @@ public class CloneEngine
         var destFull = Path.GetFullPath(destPath);
 
         if (!Directory.Exists(sourceFull))
-            throw new DirectoryNotFoundException($"Source directory not found: {sourceFull}");
+            throw new DirectoryNotFoundException($"源目录不存在：{sourceFull}");
 
         // If the destination already exists as a directory, treat it as the
         // PARENT and create a subdirectory named after the source folder
@@ -53,12 +53,12 @@ public class CloneEngine
 
         if (!Win32Hardlink.AreSameVolume(sourceFull, destFull))
             throw new InvalidOperationException(
-                $"Source and destination must be on the same volume. " +
-                $"Source='{sourceFull}', Dest='{destFull}'.");
+                $"源和目标必须位于同一卷上。" +
+                $"源='{sourceFull}'，目标='{destFull}'。");
 
         if (IsSubPath(sourceFull, destFull) || IsSubPath(destFull, sourceFull))
             throw new InvalidOperationException(
-                "Destination cannot be inside source or vice versa.");
+                "目标不能位于源内部，反之亦然。");
 
         var enumerationOptions = new EnumerationOptions
         {

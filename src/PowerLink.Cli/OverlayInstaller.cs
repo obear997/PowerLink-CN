@@ -18,7 +18,7 @@ public static class OverlayInstaller
         @"SOFTWARE\Microsoft\Windows\CurrentVersion\Explorer\ShellIconOverlayIdentifiers";
     public const string ClsidRoot = @"SOFTWARE\Classes\CLSID";
 
-    private const string HandlerDescription = "PowerLink Hardlink Overlay";
+    private const string HandlerDescription = "PowerLink-CN Hardlink Overlay";
 
     public static bool IsInstalled()
     {
@@ -43,22 +43,22 @@ public static class OverlayInstaller
     {
         ArgumentException.ThrowIfNullOrWhiteSpace(dllPath);
         if (!File.Exists(dllPath))
-            throw new FileNotFoundException("Shell extension DLL not found.", dllPath);
+            throw new FileNotFoundException("未找到 shell 扩展 DLL。", dllPath);
 
         using (var clsid = Registry.LocalMachine.CreateSubKey($@"{ClsidRoot}\{Clsid}", writable: true)
-            ?? throw new InvalidOperationException("Failed to create CLSID key."))
+            ?? throw new InvalidOperationException("无法创建 CLSID 注册表项。"))
         {
             clsid.SetValue(string.Empty, HandlerDescription, RegistryValueKind.String);
 
             using var inproc = clsid.CreateSubKey("InprocServer32", writable: true)
-                ?? throw new InvalidOperationException("Failed to create InprocServer32 key.");
+                ?? throw new InvalidOperationException("无法创建 InprocServer32 注册表项。");
             inproc.SetValue(string.Empty, dllPath, RegistryValueKind.String);
             inproc.SetValue("ThreadingModel", "Apartment", RegistryValueKind.String);
         }
 
         using var overlay = Registry.LocalMachine.CreateSubKey(
             $@"{OverlayRoot}\{OverlayRegName}", writable: true)
-            ?? throw new InvalidOperationException("Failed to create overlay registration key.");
+            ?? throw new InvalidOperationException("无法创建叠加图标注册表项。");
         overlay.SetValue(string.Empty, Clsid, RegistryValueKind.String);
     }
 

@@ -2,9 +2,9 @@
 
 <img src="./docs/images/logo.png" width="100" height="100" />
 
-# PowerLink
+# PowerLink-CN
 
-[![Github](https://img.shields.io/badge/Github-obear997%2FPowerLink-242424?logo=github&labelColor=242424)](https://github.com/obear997/PowerLink)
+[![Github](https://img.shields.io/badge/Github-obear997%2FPowerLink--CN-242424?logo=github&labelColor=242424)](https://github.com/obear997/PowerLink-CN)
 
 Windows 上的 NTFS 链接工具 —— 用硬链接就地合并重复文件，在不复制数据的情况下克隆目录，创建目录联接（junction），并且全部可以从资源管理器里直接调用。
 
@@ -36,7 +36,7 @@ Windows 对此没有一等公民式的解决方案。符号链接需要管理员
 
 **一眼识别硬链接。** 可选的图标叠加处理程序会在任何硬链接文件（即磁盘上有多个名称的文件）的图标上绘制一个小角标。工作方式类似 OneDrive 或 Dropbox 的同步角标 —— 每个资源管理器视图里都能看到，不必打开任何工具。安装是可选的，且需要管理员权限，因为 Windows 从 HKLM 读取叠加处理程序。
 
-以上所有功能都由一个 WinUI 3 应用和配套的 CLI 驱动。shell 扩展把同样的操作接入资源管理器 —— 经典右键菜单、拖放处理程序（现已归入统一的 “PowerLink” 子菜单）、Windows 11 顶部菜单，以及上面说的图标角标。
+以上所有功能都由一个 WinUI 3 应用和配套的 CLI 驱动。shell 扩展把同样的操作接入资源管理器 —— 经典右键菜单、拖放处理程序（现已归入统一的 “PowerLink-CN” 子菜单）、Windows 11 顶部菜单，以及上面说的图标角标。
 
 ## 截图
 
@@ -51,32 +51,32 @@ Windows 对此没有一等公民式的解决方案。符号链接需要管理员
 | ![Clone page](docs/media/clone-page.png) | ![Junction page](docs/media/junction-page.png) |
 
 
-| 设置                                           |  |
-| ---------------------------------------------- | - |
-| ![Settings page](docs/media/settings-page.png) |  |
+| 链接台账                                     | 设置                                           |
+| -------------------------------------------- | ---------------------------------------------- |
+| ![History page](docs/media/history-page.png) | ![Settings page](docs/media/settings-page.png) |
 
-**资源管理器右键菜单** —— 左侧是经典右键菜单（Windows 11 上位于“显示更多选项”之下），右侧是 Windows 11 现代顶部菜单。两者都展开了 PowerLink 子菜单：
+**资源管理器右键菜单** —— 左侧是经典右键菜单（Windows 11 上位于“显示更多选项”之下），右侧是 Windows 11 现代顶部菜单。两者都展开了 PowerLink-CN 子菜单：
 
 
 | 经典                                                         | Windows 11 现代                                          |
 | ------------------------------------------------------------ | -------------------------------------------------------- |
 | ![Classic context menu](docs/media/context-menu-classic.png) | ![Modern Win11 menu](docs/media/context-menu-modern.png) |
 
-**图标角标** —— PowerLink 会在每个硬链接文件上画一个小红箭头，复用了 Windows 已经用于快捷方式和联接的形状，让这三个“此对象另有出处”的指示在视觉上保持一致。截图中从左到右：
+**图标角标** —— PowerLink-CN 会在每个硬链接文件上画一个小红箭头，复用了 Windows 已经用于快捷方式和联接的形状，让这三个“此对象另有出处”的指示在视觉上保持一致。截图中从左到右：
 
 
 | 角标                 | 含义                               | 绘制者        |
 | -------------------- | ---------------------------------- | ------------- |
 | 文件夹上的蓝色箭头   | 联接（目录重解析点）               | Windows       |
 | 无角标               | 普通文件                           | —            |
-| **文件上的红色箭头** | **硬链接**（`nNumberOfLinks > 1`） | **PowerLink** |
+| **文件上的红色箭头** | **硬链接**（`nNumberOfLinks > 1`） | **PowerLink-CN** |
 | 文件上的蓝色箭头     | 快捷方式（`.lnk`）                 | Windows       |
 
 ![Overlay badge](docs/media/overlay-badge.png)
 
 ## 下载
 
-[Releases](https://gitea.obear.top/obear/PowerLink/releases) 页面上每个带 tag 的版本提供两种形式。两者都内置 .NET 8 运行时（无需单独安装），也都能在 设置 → 更新 里自动更新。
+[Releases](https://gitea.obear.top/obear/PowerLink-CN/releases) 页面上每个带 tag 的版本提供两种形式。两者都内置 .NET 8 运行时（无需单独安装），也都能在 设置 → 更新 里自动更新。
 
 - **`PowerLink-win-Setup.exe`** —— 安装程序。按用户安装（无需管理员），创建开始菜单项，注册到“添加/删除程序”。约 80 MB。
 - **`PowerLink-win-Portable.zip`** —— 解压到任意位置，运行 `PowerLink.exe`。在你选择启用 shell 集成之前不会留下任何注册表痕迹。约 80 MB。
@@ -95,7 +95,10 @@ Windows 对此没有一等公民式的解决方案。符号链接需要管理员
    - **克隆（Clone）** —— 选择源和目标，可选“试运行”，按“运行”。
    - **目录联接（Junction）** —— 选择目标文件夹，选择联接出现的父文件夹，点“创建联接”。
    - **检查（Inspect）** —— 添加文件夹，按“扫描”查看所有已有的硬链接组和联接。
+   - **链接台账（Ledger）** —— 查看去重 / 克隆 / 联接 / 硬链接的执行记录，可按类型与状态筛选、按路径搜索、打开所在目录，或从台账中移除某条记录（不影响磁盘文件）。
 3. 可选：打开 **设置**，安装 shell 集成（见下文[资源管理器集成](#资源管理器集成)）。
+
+完整的功能说明与选型建议见 [docs/使用说明书.md](docs/使用说明书.md)；需求条目与验收标准见 [docs/产品需求.md](docs/产品需求.md)。
 
 没有后台服务，在从设置里主动启用 shell 集成之前不会写注册表。Setup.exe 会把自己注册到“添加/删除程序”（按用户，无需管理员）；Portable.zip 除了你解压到的文件夹之外不留任何痕迹。
 
@@ -103,18 +106,18 @@ Windows 对此没有一等公民式的解决方案。符号链接需要管理员
 
 四个扩展入口默认全部关闭。每一个都是设置里独立的复选框，只装你需要的。
 
-**经典右键菜单**（按用户，无需管理员）。向右键菜单添加最多八个 PowerLink 动作。在 Windows 11 上，除非你同时安装下面的现代菜单，否则它们出现在“显示更多选项”里。两种布局：
+**经典右键菜单**（按用户，无需管理员）。向右键菜单添加最多八个 PowerLink-CN 动作。在 Windows 11 上，除非你同时安装下面的现代菜单，否则它们出现在“显示更多选项”里。两种布局：
 
 - **平铺（Flat）** —— 每个动作都是独立的顶层条目。
-- **分组（Grouped）** —— 单一的 “PowerLink” 级联子菜单，内部只显示与当前所选类型相关的动作。
+- **分组（Grouped）** —— 单一的 “PowerLink-CN” 级联子菜单，内部只显示与当前所选类型相关的动作。
 
 动作：选为链接源、在此创建硬链接、在此创建目录联接、显示硬链接、检查硬链接、去重文件夹、克隆文件夹（硬链接）、创建指向此文件夹的目录联接。
 
-**拖放处理程序**（按用户，无需管理员）。右键拖动文件/文件夹到某个文件夹上再释放：一个 “PowerLink” 子菜单会级联出 “在此创建硬链接”（文件）、“在此克隆目录树（硬链接）”（文件夹）和 “在此创建目录联接”（文件夹）。多选和跨卷错误会被就地处理。
+**拖放处理程序**（按用户，无需管理员）。右键拖动文件/文件夹到某个文件夹上再释放：一个 “PowerLink-CN” 子菜单会级联出 “在此创建硬链接”（文件）、“在此克隆目录树（硬链接）”（文件夹）和 “在此创建目录联接”（文件夹）。多选和跨卷错误会被就地处理。
 
-**Windows 11 现代菜单** —— *实验性*（按用户、无需管理员，但**需要开发者模式**）。在 Win11 右键菜单的顶部区域添加 “PowerLink” 子菜单，这样就不必再点“显示更多选项”。它使用未签名的稀疏 MSIX 包；之所以需要开发者模式，正是因为要这样才能在没有签名证书的情况下完成注册。
+**Windows 11 现代菜单** —— *实验性*（按用户、无需管理员，但**需要开发者模式**）。在 Win11 右键菜单的顶部区域添加 “PowerLink-CN” 子菜单，这样就不必再点“显示更多选项”。它使用未签名的稀疏 MSIX 包；之所以需要开发者模式，正是因为要这样才能在没有签名证书的情况下完成注册。
 
-**叠加图标**（需要管理员）。为每个硬链接文件（`nNumberOfLinks > 1`）添加一个小角标。它注册在 HKLM 下，受 Windows 15 个叠加槽位的限制 —— 安装之前，PowerLink 会统计已有的处理程序数量，如果再加一个会超限就给出警告。优先级设得较低，因此 OneDrive / Dropbox / Git 的角标在它们同样声明拥有的文件上仍然优先。
+**叠加图标**（需要管理员）。为每个硬链接文件（`nNumberOfLinks > 1`）添加一个小角标。它注册在 HKLM 下，受 Windows 15 个叠加槽位的限制 —— 安装之前，PowerLink-CN 会统计已有的处理程序数量，如果再加一个会超限就给出警告。优先级设得较低，因此 OneDrive / Dropbox / Git 的角标在它们同样声明拥有的文件上仍然优先。
 
 ## CLI
 
@@ -129,11 +132,14 @@ Windows 对此没有一等公民式的解决方案。符号链接需要管理员
 | `pick <path>`                                                    | 记住一个路径，作为之后`drop` 的源。                                                                                                               |
 | `drop <target>`                                                  | 把已选取的源落地到`<target>`（文件 = 一个硬链接，文件夹 = 整棵树）。                                                                              |
 | `drop-junction <target>`                                         | 与`drop` 类似，但把已选取的文件夹以联接形式落地到 `<target>`（仅限文件夹）。                                                                      |
-| `junction create <link> <target> [--force]`                      | 创建目录联接。`--force` 允许悬空的目标。                                                                                                          |
+| `junction create <link> <target> [--force]`                      | 创建目录联接。`--force` 跳过目标存在性预检（目标暂时不可访问时用；系统仍会拒绝真正不存在的目标）。                                                |
 | `junction info <path>`                                           | 打印联接的目标和状态。退出码`0` = 正常，`2` = 悬空，`1` = 不是联接 / 出错。                                                                       |
-| `junction repair <path> <new-target> [--force]`                  | 就地重写现有联接的目标。                                                                                                                          |
+| `junction repair <path> <new-target> [--force]`                  | 就地重写现有联接的目标。`--force` 语义同 `create`。                                                                                               |
 | `junction delete <path>`                                         | 删除一个联接。目标目录**不会**被触碰；对非联接会拒绝执行。                                                                                        |
 | `show-links <file>`                                              | 列出该卷上共享此文件数据的所有路径。                                                                                                              |
+| `history [--limit N] [--type K] [--search 文本] [--verify] [--json]` | 查看操作台账（最新在前）。`--type` 支持 `clone` / `junction` / `dedup` / `hardlink`；`--verify` 按当前磁盘情况现场校验状态；`--json` 输出 JSON 数组。 |
+| `history --remove <id>`                                          | 按 ID 删除一条台账记录。仅动台账，磁盘文件不受影响。                                                                                              |
+| `history --clear [--missing-only] --yes`                         | 清空台账（加 `--missing-only` 时只清理目标已不存在的失效记录）。需 `--yes` 确认；仅动台账，磁盘文件不受影响。                                       |
 | `install-overlay <dll-path>`                                     | 在 HKLM 中注册叠加处理程序。**需要管理员。**                                                                                                      |
 | `uninstall-overlay`                                              | 移除叠加处理程序。**需要管理员。**                                                                                                                |
 
@@ -160,7 +166,7 @@ Windows 对此没有一等公民式的解决方案。符号链接需要管理员
 
 ```powershell
 git clone <repo-url>
-cd PowerLink
+cd PowerLink-CN
 dotnet build PowerLink.slnx -c Release
 ```
 
@@ -233,7 +239,7 @@ tests/
 
 - **未签名。** shell 扩展 DLL 和稀疏 MSIX 包都未签名。Windows 会容忍叠加处理程序和拖放处理程序；现代菜单包则需要开发者模式。
 - **ARM64 仅能编译。** vcxproj 里有 ARM64 配置，构建图也做了参数化，但没人在 ARM64 机器上跑过产物。预计会有毛刺。
-- **15 个叠加槽位。** Windows 只按字母序加载前 15 个叠加处理程序。PowerLink 用一个带前导空格的名字注册以便排在最前，并在你的系统已有 14 个以上处理程序时先请求确认再安装。
+- **15 个叠加槽位。** Windows 只按字母序加载前 15 个叠加处理程序。PowerLink-CN 用一个带前导空格的名字注册以便排在最前，并在你的系统已有 14 个以上处理程序时先请求确认再安装。
 - **不支持：** 符号链接、跨卷硬链接、ReFS。支持联接，但不支持 Smart Move（目标重命名时自动更新联接）—— 把目标从联接底下移走会让联接悬空，检查器会以警告形式呈现。
 - **去重的校验默认信任 mtime。** 从扫描到执行之间，每个操作都会做分级校验：硬身份校验（大小、NTFS 文件索引、卷序列号 —— 用来捕获文件被替换、或从我们脚下被移走的情况），再加上软性的 mtime 检查，只要任一文件在扫描后被改动过就触发完整内容重新哈希。常见情况（没有并发写入）下，每个文件只花一次 `GetFileInformationByHandle`。如果你不信任 mtime —— 例如同步工具在写完之后把它恢复了 —— 在去重页面勾选 “删除前重新校验文件内容”（或给 CLI 传 `--verify-content`），强制对每个操作重新哈希。否则，一次隐蔽的就地重写（同时还恢复了原始 mtime）就会蒙混过关。
 - **尚未进入 PowerToys。** 长期目标是以 PowerToys 模块的形式落地（见 [#2527](https://github.com/microsoft/PowerToys/issues/2527) 及其同伴）。目前它是一个独立项目，但使用同一套技术栈（WinUI 3 + C++/COM + .NET 8），以便日后迁移顺理成章。

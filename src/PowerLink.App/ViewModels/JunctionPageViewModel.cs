@@ -2,6 +2,7 @@ using CommunityToolkit.Mvvm.ComponentModel;
 using CommunityToolkit.Mvvm.Input;
 using PowerLink.App.Services;
 using PowerLink.Core.Native;
+using PowerLink.Core.State;
 
 namespace PowerLink.App.ViewModels;
 
@@ -66,6 +67,17 @@ public partial class JunctionPageViewModel : ObservableObject
         try
         {
             Win32Junction.Create(linkPath, TargetPath, allowMissingTarget: AllowMissingTarget);
+            try
+            {
+                OperationHistoryStore.Append(new OperationHistoryEntry
+                {
+                    Kind = OperationKind.Junction,
+                    EntryPoint = OperationEntryPoint.App,
+                    Source = Path.GetFullPath(TargetPath),
+                    Target = Path.GetFullPath(linkPath),
+                });
+            }
+            catch { }
             StatusText = "联接已创建。";
             SummaryText = $"{linkPath}  →  {TargetPath}";
         }
@@ -73,8 +85,7 @@ public partial class JunctionPageViewModel : ObservableObject
         {
             StatusText = "创建失败。";
             SummaryText = ex.Message;
-        }
-    }
+        }    }
 
     [RelayCommand]
     private void Reset()
