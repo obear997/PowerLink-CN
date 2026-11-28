@@ -23,10 +23,6 @@
         <TextBlock Grid.Row="1" TextWrapping="Wrap" Opacity="0.7"
                    Text="创建目录联接 —— 一个让某个文件夹出现在另一个路径下的指针。同一卷或跨本地卷均可。无需管理员或开发者模式。删除联接永远不会影响目标的内容。"/>
 
-        <InfoBar Grid.Row="2" IsOpen="True" IsClosable="False" Severity="Informational"
-                 Title="什么是目录联接？"
-                 Message="一个目录指针 —— 联接文件夹出现在自己的路径下，但内容来自目标。目标必须是本地文件夹（不支持 UNC）。创建或删除都不需要管理员。删除联接只会移除指针，绝不会删除目标内容。"/>
-
         <Grid Grid.Row="3" ColumnSpacing="8">
             <Grid.ColumnDefinitions>
                 <ColumnDefinition Width="*"/>
@@ -34,7 +30,7 @@
             </Grid.ColumnDefinitions>
             <TextBox Header="目标文件夹（联接指向的位置）"
                      Text="{x:Bind ViewModel.TargetPath, Mode=TwoWay}"
-                     PlaceholderText="C:\path\to\real\folder"/>
+                     PlaceholderText="例如：D:\示例\真实数据文件夹"/>
             <Button Grid.Column="1" VerticalAlignment="Bottom"
                     Command="{x:Bind ViewModel.PickTargetCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="6">
@@ -51,7 +47,7 @@
             </Grid.ColumnDefinitions>
             <TextBox Header="父文件夹（联接创建的位置）"
                      Text="{x:Bind ViewModel.ParentPath, Mode=TwoWay}"
-                     PlaceholderText="C:\path\where\junction\appears"/>
+                     PlaceholderText="例如：C:\示例\父文件夹"/>
             <Button Grid.Column="1" VerticalAlignment="Bottom"
                     Command="{x:Bind ViewModel.PickParentCommand}">
                 <StackPanel Orientation="Horizontal" Spacing="6">
@@ -64,12 +60,12 @@
         <TextBox Grid.Row="5"
                  Header="联接名称（默认由目标推导 —— 如需不同名称可修改）"
                  Text="{x:Bind ViewModel.LinkName, Mode=TwoWay}"
-                 PlaceholderText="my-junction"/>
+                 PlaceholderText="例如：我的联接"/>
 
         <CheckBox Grid.Row="6"
-                  Content="允许目标不存在（创建悬空联接）"
+                  Content="跳过目标存在性预检（目标暂不可访问时使用）"
                   IsChecked="{x:Bind ViewModel.AllowMissingTarget, Mode=TwoWay}"
-                  ToolTipService.ToolTip="默认要求目标文件夹已存在。勾选后可以创建目标尚不存在的联接。"/>
+                  ToolTipService.ToolTip="默认先检查目标文件夹是否存在。若目标暂时不可访问（权限、离线磁盘等）导致误判，可勾选此项跳过预检；系统仍会拒绝真正不存在的目标。"/>
 
         <StackPanel Grid.Row="7" Spacing="12">
             <StackPanel Orientation="Horizontal" Spacing="12">

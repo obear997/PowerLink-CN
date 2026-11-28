@@ -6,6 +6,7 @@ using PowerLink.App.Services;
 using PowerLink.Core.Models;
 using PowerLink.Core.Native;
 using PowerLink.Core.Scanning;
+using PowerLink.Core.State;
 
 namespace PowerLink.App.ViewModels;
 
@@ -42,10 +43,16 @@ public partial class InspectorViewModel : ObservableObject
         }
     }
 
+    /// <summary>扫描结果非空时展开对应面板；为空时默认收起。</summary>
+    public bool HardlinksExpanded => Groups.Count > 0;
+    public bool JunctionsExpanded => Junctions.Count > 0;
+
     private void NotifyHeaderChanged()
     {
         OnPropertyChanged(nameof(HardlinksHeader));
         OnPropertyChanged(nameof(JunctionsHeader));
+        OnPropertyChanged(nameof(HardlinksExpanded));
+        OnPropertyChanged(nameof(JunctionsExpanded));
     }
 
     public InspectorViewModel()
@@ -111,7 +118,8 @@ public partial class InspectorViewModel : ObservableObject
 
             var junctions = await _junctionScanner.ScanAsync(Paths, _cts.Token);
             foreach (var j in junctions.OrderBy(j => j.LinkPath, StringComparer.OrdinalIgnoreCase))
-                Junctions.Add(JunctionViewModel.FromInfo(j));
+                Junctions.Add(JunctionViewModel.FromInfo(j,
+                    inLedger: OperationHistoryStore.Exists(OperationKind.Junction, j.LinkPath)));
 
             var totalSaved = groups.Sum(g => g.SavedBytes);
             var totalLinks = groups.Sum(g => g.LinksInScan);
@@ -184,6 +192,40 @@ public partial class InspectorViewModel : ObservableObject
         {
             StatusText = $"修复失败：{ex.Message}";
         }
+    }
+
+    [RelayCommand]
+    private void AddToLedger(JunctionViewModel? jvm)
+    {
+        if (jvm is null || jvm.InLedger) return;
+        try
+        {
+            if (OperationHistoryStore.Exists(OperationKind.Junction, jvm.LinkPath))
+            {
+                MarkInLedger(jvm);
+                StatusText = $"该联接已在台账中：{jvm.LinkPath}";
+                return;
+            }
+            OperationHistoryStore.Append(new OperationHistoryEntry
+            {
+                Kind = OperationKind.Junction,
+                EntryPoint = OperationEntryPoint.Imported,
+                Source = jvm.TargetPath,
+                Target = jvm.LinkPath,
+            });
+            MarkInLedger(jvm);
+            StatusText = $"已加入台账：{jvm.LinkPath}（磁盘未改动）";
+        }
+        catch (Exception ex) when (ex is System.IO.IOException or UnauthorizedAccessException)
+        {
+            StatusText = $"加入台账失败：{ex.Message}";
+        }
+    }
+
+    private void MarkInLedger(JunctionViewModel jvm)
+    {
+        var idx = Junctions.IndexOf(jvm);
+        if (idx >= 0) Junctions[idx] = jvm with { InLedger = true };
     }
 
     private bool CanScan() => !IsScanning && Paths.Count > 0;

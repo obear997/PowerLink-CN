@@ -36,7 +36,7 @@ public static class Win32Junction
             && !targetPath.StartsWith(@"\\?\", StringComparison.Ordinal))
         {
             throw new ArgumentException(
-                "Junctions cannot target UNC paths. Use a symlink instead.",
+                "目录联接不能指向 UNC 路径，请改用符号链接。",
                 nameof(targetPath));
         }
 
@@ -46,8 +46,8 @@ public static class Win32Junction
         if (!allowMissingTarget && !Directory.Exists(targetFull))
         {
             throw new DirectoryNotFoundException(
-                $"Junction target does not exist: '{targetFull}'. " +
-                $"Pass allowMissingTarget=true to create a dangling junction.");
+                $"目录联接目标不存在：'{targetFull}'。" +
+                $"请传入 allowMissingTarget=true 以创建悬空目录联接。");
         }
 
         var linkFull = Path.GetFullPath(linkPath).TrimEnd(
@@ -56,7 +56,7 @@ public static class Win32Junction
         if (File.Exists(linkFull))
         {
             throw new IOException(
-                $"Cannot create junction: '{linkFull}' already exists as a file.");
+                $"无法创建目录联接：'{linkFull}' 已作为文件存在。");
         }
 
         bool createdByUs;
@@ -67,13 +67,13 @@ public static class Win32Junction
                 if (Directory.EnumerateFileSystemEntries(linkFull).Any())
                 {
                     throw new IOException(
-                        $"Cannot create junction: '{linkFull}' already exists and is not empty.");
+                        $"无法创建目录联接：'{linkFull}' 已存在且非空。");
                 }
             }
             catch (UnauthorizedAccessException ex)
             {
                 throw new IOException(
-                    $"Cannot create junction: '{linkFull}' exists but cannot be inspected.", ex);
+                    $"无法创建目录联接：'{linkFull}' 已存在但无法检查。", ex);
             }
             createdByUs = false;
         }
@@ -133,7 +133,7 @@ public static class Win32Junction
         {
             var err = Marshal.GetLastWin32Error();
             throw new IOException(
-                $"CreateFileW failed for '{full}' (Win32 error {err}: {new Win32Exception(err).Message})",
+                $"打开路径失败：'{full}'（Win32 错误 {err}：{new Win32Exception(err).Message}）",
                 err);
         }
 
@@ -148,7 +148,7 @@ public static class Win32Junction
         {
             var err = Marshal.GetLastWin32Error();
             throw new IOException(
-                $"FSCTL_GET_REPARSE_POINT failed for '{full}' (Win32 error {err}: {new Win32Exception(err).Message})",
+                $"FSCTL_GET_REPARSE_POINT 读取重解析点失败：'{full}'（Win32 错误 {err}：{new Win32Exception(err).Message}）",
                 err);
         }
 
@@ -190,7 +190,7 @@ public static class Win32Junction
         if (!IsJunction(full))
         {
             throw new IOException(
-                $"Not a junction: '{full}'. Refusing to delete to avoid touching a real directory.");
+                $"不是目录联接：'{full}'。为避免误删真实目录，拒绝删除。");
         }
 
         // RemoveDirectoryW on a junction removes the reparse point directory
@@ -200,7 +200,7 @@ public static class Win32Junction
         {
             var err = Marshal.GetLastWin32Error();
             throw new IOException(
-                $"RemoveDirectoryW failed for junction '{full}' (Win32 error {err}: {new Win32Exception(err).Message})",
+                $"RemoveDirectoryW 移除目录联接失败：'{full}'（Win32 错误 {err}：{new Win32Exception(err).Message}）",
                 err);
         }
     }
@@ -215,7 +215,7 @@ public static class Win32Junction
 
         if (!IsJunction(linkFull))
         {
-            throw new IOException($"Cannot repair: '{linkFull}' is not a junction.");
+            throw new IOException($"无法修复：'{linkFull}' 不是目录联接。");
         }
 
         if (newTargetPath.StartsWith(@"\\", StringComparison.Ordinal)
@@ -223,7 +223,7 @@ public static class Win32Junction
             && !newTargetPath.StartsWith(@"\\?\", StringComparison.Ordinal))
         {
             throw new ArgumentException(
-                "Junctions cannot target UNC paths.",
+                "目录联接不能指向 UNC 路径。",
                 nameof(newTargetPath));
         }
 
@@ -233,7 +233,7 @@ public static class Win32Junction
         if (!allowMissingTarget && !Directory.Exists(newTargetFull))
         {
             throw new DirectoryNotFoundException(
-                $"New junction target does not exist: '{newTargetFull}'.");
+                $"新的目录联接目标不存在：'{newTargetFull}'。");
         }
 
         // FSCTL_SET_REPARSE_POINT overwrites in place when the tag matches —
@@ -281,7 +281,7 @@ public static class Win32Junction
         {
             var err = Marshal.GetLastWin32Error();
             throw new IOException(
-                $"CreateFileW for write failed: '{linkFull}' (Win32 error {err}: {new Win32Exception(err).Message})",
+                $"打开路径（写入）失败：'{linkFull}'（Win32 错误 {err}：{new Win32Exception(err).Message}）",
                 err);
         }
 
@@ -295,7 +295,7 @@ public static class Win32Junction
         {
             var err = Marshal.GetLastWin32Error();
             throw new IOException(
-                $"FSCTL_SET_REPARSE_POINT failed: '{linkFull}' (Win32 error {err}: {new Win32Exception(err).Message})",
+                $"FSCTL_SET_REPARSE_POINT 设置重解析点失败：'{linkFull}'（Win32 错误 {err}：{new Win32Exception(err).Message}）",
                 err);
         }
     }
@@ -315,8 +315,26 @@ public static class Win32Junction
 
     private static string StripNtPrefix(string substituteName)
     {
+        // Windows rewrites local-volume mount-point substitute names into the
+        // "\??\Global\C:\..." form when the reparse point is stored, so the
+        // plain "\??\" prefix alone is not enough — leaving "Global\" in place
+        // would turn the target into a relative path that never resolves.
+        const string globalPrefix = @"\??\Global\";
+        if (substituteName.StartsWith(globalPrefix, StringComparison.OrdinalIgnoreCase))
+            return substituteName[globalPrefix.Length..];
+
         if (substituteName.StartsWith(NtPathPrefix, StringComparison.Ordinal))
-            return substituteName[NtPathPrefix.Length..];
+        {
+            var stripped = substituteName[NtPathPrefix.Length..];
+
+            // "\??\Volume{GUID}\..." has no drive-letter equivalent, so keep
+            // the original name instead of returning a bogus relative path.
+            if (stripped.StartsWith(@"Volume{", StringComparison.OrdinalIgnoreCase))
+                return substituteName;
+
+            return stripped;
+        }
+
         return substituteName;
     }
 

@@ -46,7 +46,7 @@ public class PickedSourceTests
         Assert.Null(PickedSourceStore.TryLoad(statePath));
     }
 
-    [Fact]
+    [RequiresAtomicReplaceFact]
     public void Save_Overwrites_PreviousValue()
     {
         using var temp = new TempDirectory();

@@ -7,6 +7,7 @@ using PowerLink.App.Services;
 using PowerLink.Core.Dedup;
 using PowerLink.Core.Models;
 using PowerLink.Core.Scanning;
+using PowerLink.Core.State;
 
 namespace PowerLink.App.ViewModels;
 
@@ -166,6 +167,26 @@ public partial class DedupViewModel : ObservableObject
         {
             var options = new DedupExecutorOptions { AlwaysVerifyContent = AlwaysVerifyContent };
             var result = await _executor.ExecuteAsync(Plan, _cts.Token, progress, options);
+            if (result.SuccessCount > 0)
+            {
+                try
+                {
+                    OperationHistoryStore.Append(new OperationHistoryEntry
+                    {
+                        Kind = OperationKind.Dedup,
+                        EntryPoint = OperationEntryPoint.App,
+                        Source = Paths.FirstOrDefault(),
+                        Sources = Paths.ToList(),
+                        Stats = new OperationStats
+                        {
+                            FilesLinked = result.SuccessCount,
+                            FilesFailed = result.FailureCount,
+                            BytesRecovered = result.BytesRecovered,
+                        },
+                    });
+                }
+                catch { }
+            }
             var prefix = result.WasCancelled ? "已停止。部分结果：" : string.Empty;
             var alreadyLinked = result.AlreadyLinkedCount > 0
                 ? $"，已链接：{result.AlreadyLinkedCount:N0}"
@@ -307,10 +328,10 @@ public partial class DedupViewModel : ObservableObject
     private static string FormatPhase(ScanPhase phase) => phase switch
     {
         ScanPhase.Enumerating => "枚举文件",
-        ScanPhase.PrefixHashing => "哈希文件前缀",
-        ScanPhase.FullHashing => "哈希文件",
-        ScanPhase.Planning => "规划",
-        ScanPhase.Executing => "执行",
+        ScanPhase.PrefixHashing => "计算文件前缀哈希",
+        ScanPhase.FullHashing => "计算完整文件哈希",
+        ScanPhase.Planning => "生成去重方案",
+        ScanPhase.Executing => "正在执行",
         _ => phase.ToString(),
     };
 

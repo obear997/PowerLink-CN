@@ -145,8 +145,8 @@ public class DedupExecutor
                     "{Duplicate} no longer exists. Recover manually.",
                     stagePath, action.DuplicatePath);
                 throw new AggregateException(
-                    $"Hardlink creation failed and the restore from stage path also failed. " +
-                    $"Duplicate data preserved at: {stagePath}",
+                    $"创建硬链接失败，且从暂存路径恢复也失败。" +
+                    $"重复文件数据已保留在：{stagePath}",
                     linkEx, restoreEx);
             }
 
@@ -194,25 +194,25 @@ public class DedupExecutor
 
         if (!File.Exists(action.CanonicalPath))
             throw new FileNotFoundException(
-                $"Canonical file missing: {action.CanonicalPath}", action.CanonicalPath);
+                $"保留文件不存在：{action.CanonicalPath}", action.CanonicalPath);
 
         var canonInfo = Win32Hardlink.GetFileInformation(action.CanonicalPath);
         if (canonInfo.SizeBytes != action.SizeBytes)
             throw new InvalidOperationException(
-                $"Canonical file size mismatch at {action.CanonicalPath}: " +
-                $"expected {action.SizeBytes}, found {canonInfo.SizeBytes}");
+                $"保留文件大小不匹配（{action.CanonicalPath}）：" +
+                $"预期 {action.SizeBytes}，实际 {canonInfo.SizeBytes}");
 
         if (canonInfo.VolumeSerialNumber != canonSnap.VolumeSerialNumber)
             throw new InvalidOperationException(
-                $"Canonical volume changed at {action.CanonicalPath}: " +
-                $"expected serial {canonSnap.VolumeSerialNumber}, found {canonInfo.VolumeSerialNumber}");
+                $"保留文件所在卷已变化（{action.CanonicalPath}）：" +
+                $"预期序列号 {canonSnap.VolumeSerialNumber}，实际 {canonInfo.VolumeSerialNumber}");
         if (canonInfo.FileIndex != canonSnap.FileIndex)
             throw new InvalidOperationException(
-                $"Canonical file replaced at {action.CanonicalPath}: NTFS file index changed");
+                $"保留文件已被替换（{action.CanonicalPath}）：NTFS 文件索引已变化");
 
         if (!File.Exists(action.DuplicatePath))
             throw new FileNotFoundException(
-                $"Duplicate file missing: {action.DuplicatePath}", action.DuplicatePath);
+                $"重复文件不存在：{action.DuplicatePath}", action.DuplicatePath);
 
         var dupInfo = Win32Hardlink.GetFileInformation(action.DuplicatePath);
 
@@ -223,15 +223,15 @@ public class DedupExecutor
 
         if (dupInfo.SizeBytes != dupSnap.SizeBytes)
             throw new InvalidOperationException(
-                $"Duplicate file size changed at {action.DuplicatePath}: " +
-                $"expected {dupSnap.SizeBytes}, found {dupInfo.SizeBytes}");
+                $"重复文件大小已变化（{action.DuplicatePath}）：" +
+                $"预期 {dupSnap.SizeBytes}，实际 {dupInfo.SizeBytes}");
         if (dupInfo.VolumeSerialNumber != dupSnap.VolumeSerialNumber)
             throw new InvalidOperationException(
-                $"Duplicate volume changed at {action.DuplicatePath}: " +
-                $"expected serial {dupSnap.VolumeSerialNumber}, found {dupInfo.VolumeSerialNumber}");
+                $"重复文件所在卷已变化（{action.DuplicatePath}）：" +
+                $"预期序列号 {dupSnap.VolumeSerialNumber}，实际 {dupInfo.VolumeSerialNumber}");
         if (dupInfo.FileIndex != dupSnap.FileIndex)
             throw new InvalidOperationException(
-                $"Duplicate file replaced at {action.DuplicatePath}: NTFS file index changed");
+                $"重复文件已被替换（{action.DuplicatePath}）：NTFS 文件索引已变化");
 
         var canonMtimeChanged = canonInfo.LastWriteTimeUtc != canonSnap.LastWriteTimeUtc;
         var dupMtimeChanged = dupInfo.LastWriteTimeUtc != dupSnap.LastWriteTimeUtc;
@@ -242,8 +242,8 @@ public class DedupExecutor
                 action.CanonicalPath, cancellationToken).ConfigureAwait(false);
             if (!string.Equals(actualHash, action.Hash, StringComparison.Ordinal))
                 throw new InvalidOperationException(
-                    $"Canonical content changed at {action.CanonicalPath}: " +
-                    "hash no longer matches scan-time value");
+                    $"保留文件内容已变化（{action.CanonicalPath}）：" +
+                    "哈希与扫描时的值不再一致");
         }
 
         if (options.AlwaysVerifyContent || dupMtimeChanged)
@@ -252,8 +252,8 @@ public class DedupExecutor
                 action.DuplicatePath, cancellationToken).ConfigureAwait(false);
             if (!string.Equals(actualHash, action.Hash, StringComparison.Ordinal))
                 throw new InvalidOperationException(
-                    $"Duplicate content changed at {action.DuplicatePath}: " +
-                    "hash no longer matches scan-time value");
+                    $"重复文件内容已变化（{action.DuplicatePath}）：" +
+                    "哈希与扫描时的值不再一致");
         }
 
         return VerifyOutcome.Proceed;

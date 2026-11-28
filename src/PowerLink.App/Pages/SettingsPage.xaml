@@ -28,12 +28,12 @@
                 <StackPanel Spacing="12">
                     <TextBlock Style="{ThemeResource SubtitleTextBlockStyle}" Text="资源管理器右键菜单"/>
                     <TextBlock TextWrapping="Wrap" Opacity="0.75"
-                               Text="选择要加入右键菜单的 PowerLink 条目。动作涵盖 NTFS 硬链接（一个文件多个名字 —— 不是复制）和目录联接（文件夹指针 —— 无需管理员）。按用户写注册表，无需管理员。在 Windows 11 上这些条目会出现在“显示更多选项”中。"/>
+                               Text="选择要加入右键菜单的 PowerLink-CN 条目。动作涵盖 NTFS 硬链接（一个文件多个名字 —— 不是复制）和目录联接（文件夹指针 —— 无需管理员）。仅写入当前用户注册表（HKCU），无需管理员权限。在 Windows 11 上这些条目会出现在“显示更多选项”中。"/>
 
                     <ToggleSwitch IsOn="{x:Bind ViewModel.GroupedLayout, Mode=TwoWay}"
-                                  Header="归入单一的 “PowerLink” 子菜单"
+                                  Header="归入单一的“PowerLink-CN”子菜单"
                                   OffContent="平铺 —— 每个动作都是独立的顶层条目"
-                                  OnContent="分组 —— 一个 “PowerLink” 条目级联出所选动作"/>
+                                  OnContent="分组 —— 一个“PowerLink-CN”条目级联出所选动作"/>
 
                     <ItemsControl ItemsSource="{x:Bind ViewModel.Verbs, Mode=OneWay}">
                         <ItemsControl.ItemTemplate>
@@ -111,7 +111,7 @@
                 <StackPanel Spacing="12">
                     <TextBlock Style="{ThemeResource SubtitleTextBlockStyle}" Text="拖放操作"/>
                     <TextBlock TextWrapping="Wrap" Opacity="0.75"
-                               Text="右键拖动文件或文件夹到某个文件夹上，再从菜单中选择 PowerLink 动作。一个 DLL 提供 “在此创建硬链接”（针对文件）、“在此克隆目录树（硬链接）”（针对文件夹）和 “在此创建目录联接”（针对文件夹）。按用户写 HKCU —— 无需管理员。"/>
+                               Text="右键拖动文件或文件夹到某个文件夹上，再从菜单中选择 PowerLink-CN 动作。一个 DLL 提供“在此创建硬链接”（针对文件）、“在此克隆目录树（硬链接）”（针对文件夹）和“在此创建目录联接”（针对文件夹）。仅写入当前用户注册表（HKCU），无需管理员权限。"/>
 
                     <ItemsControl ItemsSource="{x:Bind ViewModel.DropVerbs, Mode=OneWay}">
                         <ItemsControl.ItemTemplate>
@@ -172,7 +172,7 @@
                 <StackPanel Spacing="12">
                     <TextBlock Style="{ThemeResource SubtitleTextBlockStyle}" Text="Windows 11 现代菜单（实验性）"/>
                     <TextBlock TextWrapping="Wrap" Opacity="0.75"
-                               Text="在 Win11 右键菜单的顶部区域添加 “PowerLink” 子菜单（无需“显示更多选项”）。注册一个指向本应用文件夹的稀疏 MSIX 包 —— 无需签名。需要 Windows 开发者模式（设置 → 隐私和安全性 → 开发者选项）。"/>
+                               Text="在 Win11 右键菜单的顶部区域添加“PowerLink-CN”子菜单（无需“显示更多选项”）。注册一个指向本应用文件夹的稀疏 MSIX 包 —— 无需签名。需要 Windows 开发者模式（设置 → 隐私和安全性 → 开发者选项）。"/>
 
                     <InfoBar IsOpen="True"
                              Severity="Warning"
@@ -241,7 +241,7 @@
                 <StackPanel Spacing="12">
                     <TextBlock Style="{ThemeResource SubtitleTextBlockStyle}" Text="叠加图标"/>
                     <TextBlock TextWrapping="Wrap" Opacity="0.75"
-                               Text="在资源管理器中为硬链接文件（磁盘上有 2 个及以上名字）的图标显示一个小角标。安装需要管理员权限 —— Windows 只从 HKLM 读取叠加处理程序，不支持按用户。会占用 15 个系统级叠加槽位中的 1 个。"/>
+                               Text="在资源管理器中为硬链接文件（磁盘上有 2 个及以上名字）的图标显示一个小角标。安装需要管理员权限 —— Windows 只从 HKLM 读取叠加处理程序，不支持按用户安装。会占用 15 个系统级叠加槽位中的 1 个。"/>
 
                     <ItemsControl ItemsSource="{x:Bind ViewModel.OverlayVerbs, Mode=OneWay}">
                         <ItemsControl.ItemTemplate>
@@ -324,7 +324,7 @@
                     <TextBlock Text="{x:Bind ViewModel.PickedPathText, Mode=OneWay}"
                                TextWrapping="Wrap" FontFamily="Consolas"
                                Visibility="{x:Bind ViewModel.PickedVisibility, Mode=OneWay}"/>
-                    <TextBlock Text="尚未选取任何内容。在资源管理器中右键单击文件或文件夹，选择 “PowerLink: Pick as link source”。"
+                    <TextBlock Text="尚未选取任何内容。在资源管理器中右键单击文件或文件夹，选择“PowerLink-CN: 选为链接源”。"
                                TextWrapping="Wrap" Opacity="0.6"
                                Visibility="{x:Bind ViewModel.NoPickVisibility, Mode=OneWay}"/>
                     <Button Command="{x:Bind ViewModel.ClearPickCommand}" HorizontalAlignment="Left">
@@ -378,7 +378,7 @@
             </Border>
 
             <TextBlock Grid.Row="7" Opacity="0.5" FontSize="12"
-                       Text="右键菜单动作和拖放处理程序位于 HKCU（按用户，无需管理员）。叠加处理程序位于 HKLM（需要管理员）。任何更改后：重启一次资源管理器。"/>
+                       Text="右键菜单动作和拖放处理程序位于 HKCU（按用户，无需管理员）。叠加处理程序位于 HKLM（需要管理员）。任何更改后，请重启一次资源管理器。"/>
         </Grid>
     </ScrollViewer>
 </Page>

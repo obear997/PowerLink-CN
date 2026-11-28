@@ -39,7 +39,7 @@ public static class ShellExtensionService
     // Mirrors CLSID_PowerLinkDropHandler in DropHandler.h.
     private const string DropClsid = "{4BA9E8F3-7D1A-4E6C-9E3B-8F2D7C4A1B59}";
     private const string DropRegName = "PowerLinkDrop";
-    private const string DropDescription = "PowerLink Drop Handler";
+    private const string DropDescription = "PowerLink-CN Drop Handler";
 
     // Preferences key for things like the chosen context-menu layout.
     private const string PrefsKey = @"Software\PowerLink";
@@ -60,7 +60,7 @@ public static class ShellExtensionService
         new ShellVerb
         {
             Id = "PowerLinkPick",
-            Label = "PowerLink: 选为链接源",
+            Label = "PowerLink-CN: 选为链接源",
             Description = "记住此路径，作为之后“在此创建硬链接”的源。两者必须在同一 NTFS 卷上。",
             TargetsText = "文件、文件夹",
             Executable = ShellVerbTarget.Cli,
@@ -73,7 +73,7 @@ public static class ShellExtensionService
         new ShellVerb
         {
             Id = "PowerLinkDrop",
-            Label = "PowerLink: 在此创建硬链接",
+            Label = "PowerLink-CN: 在此创建硬链接",
             Description = "从已选取的源创建硬链接（文件）或硬链接树（文件夹）。共享数据 —— 不是复制，也不是符号链接。",
             TargetsText = "文件夹、文件夹背景",
             Executable = ShellVerbTarget.Cli,
@@ -86,7 +86,7 @@ public static class ShellExtensionService
         new ShellVerb
         {
             Id = "PowerLinkDropJunction",
-            Label = "PowerLink: 在此创建目录联接",
+            Label = "PowerLink-CN: 在此创建目录联接",
             Description = "在此创建指向已选取文件夹的目录联接。仅限文件夹源（联接不适用于文件）。无需管理员；删除联接不会影响目标。",
             TargetsText = "文件夹、文件夹背景",
             Executable = ShellVerbTarget.Cli,
@@ -99,8 +99,8 @@ public static class ShellExtensionService
         new ShellVerb
         {
             Id = "PowerLinkShowLinks",
-            Label = "PowerLink: 显示硬链接",
-            Description = "显示此卷上指向该文件数据的所有路径。快速对话框，无需扫描。",
+            Label = "PowerLink-CN: 显示硬链接",
+            Description = "显示此卷上指向该文件数据的所有路径。快速弹窗查看，无需扫描文件夹。",
             TargetsText = "文件",
             Executable = ShellVerbTarget.Cli,
             Keys = new[]
@@ -111,8 +111,8 @@ public static class ShellExtensionService
         new ShellVerb
         {
             Id = "PowerLinkInspect",
-            Label = "PowerLink: 检查硬链接",
-            Description = "用此文件夹打开 PowerLink 检查器 —— 找出其中已是硬链接的文件并显示所有同级路径。",
+            Label = "PowerLink-CN: 检查硬链接",
+            Description = "用此文件夹打开 PowerLink-CN 检查器 —— 找出其中已是硬链接的文件，并显示所有关联路径。",
             TargetsText = "文件夹、文件夹背景",
             Executable = ShellVerbTarget.App,
             Keys = new[]
@@ -124,8 +124,8 @@ public static class ShellExtensionService
         new ShellVerb
         {
             Id = "PowerLinkDedup",
-            Label = "PowerLink: 去重文件夹",
-            Description = "用此文件夹打开 PowerLink 去重页面。找出完全相同的文件并用硬链接替换重复项以回收磁盘空间。",
+            Label = "PowerLink-CN: 去重文件夹",
+            Description = "用此文件夹打开 PowerLink-CN 去重页面。找出完全相同的文件并用硬链接替换重复项以回收磁盘空间。",
             TargetsText = "文件夹、文件夹背景",
             Executable = ShellVerbTarget.App,
             Keys = new[]
@@ -137,8 +137,8 @@ public static class ShellExtensionService
         new ShellVerb
         {
             Id = "PowerLinkClone",
-            Label = "PowerLink: 克隆文件夹（硬链接）",
-            Description = "以该文件夹为源打开 PowerLink 克隆页面。把目录树镜像为硬链接 —— 不是复制，不额外占用磁盘，仅限同一卷。",
+            Label = "PowerLink-CN: 克隆文件夹（硬链接）",
+            Description = "以该文件夹为源打开 PowerLink-CN 克隆页面。把目录树镜像为硬链接 —— 不是复制，不额外占用磁盘，仅限同一卷。",
             TargetsText = "文件夹",
             Executable = ShellVerbTarget.App,
             Keys = new[]
@@ -149,8 +149,8 @@ public static class ShellExtensionService
         new ShellVerb
         {
             Id = "PowerLinkJunction",
-            Label = "PowerLink: 创建指向此文件夹的目录联接",
-            Description = "用此文件夹预填为目标打开 PowerLink 目录联接页面。选择联接出现的父文件夹。无需管理员或开发者模式；删除联接永远不会影响目标内容。",
+            Label = "PowerLink-CN: 创建指向此文件夹的目录联接",
+            Description = "打开 PowerLink-CN 目录联接页面并自动填入此文件夹作为目标，随后选择创建联接的父文件夹。无需管理员或开发者模式；删除联接永远不会影响目标内容。",
             TargetsText = "文件夹",
             Executable = ShellVerbTarget.App,
             Keys = new[]
@@ -180,8 +180,8 @@ public static class ShellExtensionService
         new ShellVerb
         {
             Id = "PowerLinkDropHandler",
-            Label = "PowerLink 拖放处理程序",
-            Description = "右键拖动文件或文件夹到某个文件夹上，选择 “在此创建硬链接”（文件）、“在此克隆目录树（硬链接）”（文件夹）或 “在此创建目录联接”（文件夹）。一个 DLL 提供全部三个菜单项。按用户写 HKCU，无需管理员。",
+            Label = "PowerLink-CN 拖放处理程序",
+            Description = "右键拖动文件或文件夹到某个文件夹上，选择“在此创建硬链接”（文件）、“在此克隆目录树（硬链接）”（文件夹）或“在此创建目录联接”（文件夹）。一个 DLL 提供全部三个菜单项。仅写入当前用户注册表（HKCU），无需管理员权限。",
             TargetsText = "右键拖动到文件夹上",
             Executable = ShellVerbTarget.App,
             Keys = Array.Empty<ShellVerbKey>(),
@@ -196,7 +196,7 @@ public static class ShellExtensionService
         {
             Id = "PowerLinkModernMenu",
             Label = "Windows 11 现代菜单（实验性）",
-            Description = "在 Win11 文件/文件夹右键菜单顶部区域添加 PowerLink 子菜单 —— 无需“显示更多选项”。注册稀疏 MSIX 包；需要 Windows 开发者模式。",
+            Description = "在 Win11 文件/文件夹右键菜单顶部区域添加 PowerLink-CN 子菜单 —— 无需“显示更多选项”。注册稀疏 MSIX 包；需要 Windows 开发者模式。",
             TargetsText = "右键单击任意文件或文件夹",
             Executable = ShellVerbTarget.App,
             Keys = Array.Empty<ShellVerbKey>(),
@@ -241,7 +241,7 @@ public static class ShellExtensionService
     public static void SetLayout(ContextMenuLayout layout)
     {
         using var k = Registry.CurrentUser.CreateSubKey(PrefsKey, writable: true)
-            ?? throw new InvalidOperationException("无法创建 PowerLink 首选项注册表项。");
+            ?? throw new InvalidOperationException("无法创建 PowerLink-CN 首选项注册表项。");
         k.SetValue("ContextMenuLayout", layout.ToString(), RegistryValueKind.String);
     }
 
@@ -366,7 +366,7 @@ public static class ShellExtensionService
     }
 
     /// <summary>
-    /// Wipes every PowerLink context-menu registration under HKCU — both flat
+    /// Wipes every PowerLink-CN context-menu registration under HKCU — both flat
     /// and grouped layouts, parent entries and submenu stores alike. Called at
     /// the start of an Apply to guarantee the resulting state matches exactly
     /// what the UI asked for, without orphaned entries from a previous layout.
@@ -384,7 +384,7 @@ public static class ShellExtensionService
     }
 
     /// <summary>
-    /// Single entry point for Apply: tears down any previous PowerLink HKCU
+    /// Single entry point for Apply: tears down any previous PowerLink-CN HKCU
     /// state, persists the layout preference, then writes the verbs the user
     /// selected under the shape that layout dictates.
     /// </summary>
@@ -424,10 +424,10 @@ public static class ShellExtensionService
         var exe = verb.Executable == ShellVerbTarget.Cli ? cliPath : appPath;
         var icon = string.IsNullOrWhiteSpace(iconPath) ? null : $"\"{iconPath}\",0";
 
-        // Inside a cascading submenu the "PowerLink:" prefix is redundant — the
+        // Inside a cascading submenu the "PowerLink-CN:" prefix is redundant — the
         // parent already says PowerLink. Strip it for cleaner submenu labels.
-        var label = verb.Label.StartsWith("PowerLink: ", StringComparison.Ordinal)
-            ? verb.Label["PowerLink: ".Length..]
+        var label = verb.Label.StartsWith("PowerLink-CN: ", StringComparison.Ordinal)
+            ? verb.Label["PowerLink-CN: ".Length..]
             : verb.Label;
 
         foreach (var key in verb.Keys)
@@ -458,7 +458,7 @@ public static class ShellExtensionService
 
             using var k = Registry.CurrentUser.CreateSubKey(parentPath, writable: true)
                 ?? throw new InvalidOperationException($"无法创建父级动作注册表项：{parentPath}");
-            k.SetValue("MUIVerb", "PowerLink", RegistryValueKind.String);
+            k.SetValue("MUIVerb", "PowerLink-CN", RegistryValueKind.String);
             if (icon is not null) k.SetValue("Icon", icon, RegistryValueKind.String);
             // SubCommands="" + ExtendedSubCommandsKey together tell the shell to
             // cascade this verb into the store rather than treat it as a single

@@ -5,6 +5,7 @@ using PowerLink.App.Services;
 using PowerLink.Core.Clone;
 using PowerLink.Core.Models;
 using PowerLink.Core.Native;
+using PowerLink.Core.State;
 
 namespace PowerLink.App.ViewModels;
 
@@ -95,6 +96,26 @@ public partial class CloneViewModel : ObservableObject
                 StatusText = DryRun ? "试运行（文件夹）…" : "正在克隆文件夹…";
                 var progress = new Progress<ScanProgress>(OnProgress);
                 var result = await _engine.CloneAsync(sourceFull, destFull, DryRun, _cts.Token, progress);
+                if (!result.DryRun && (result.FilesLinked > 0 || result.DirectoriesCreated > 0))
+                {
+                    try
+                    {
+                        OperationHistoryStore.Append(new OperationHistoryEntry
+                        {
+                            Kind = OperationKind.Clone,
+                            EntryPoint = OperationEntryPoint.App,
+                            Source = sourceFull,
+                            Target = result.EffectiveDestPath,
+                            Stats = new OperationStats
+                            {
+                                DirectoriesCreated = result.DirectoriesCreated,
+                                FilesLinked = result.FilesLinked,
+                                FilesFailed = result.FilesFailed,
+                            },
+                        });
+                    }
+                    catch { }
+                }
                 SummaryText =
                     $"{(result.DryRun ? "【试运行】" : string.Empty)}"
                     + $"克隆到：{result.EffectiveDestPath}\n"
@@ -162,6 +183,22 @@ public partial class CloneViewModel : ObservableObject
             return existed;
         }, ct);
 
+        if (!dryRun)
+        {
+            try
+            {
+                OperationHistoryStore.Append(new OperationHistoryEntry
+                {
+                    Kind = OperationKind.HardlinkFile,
+                    EntryPoint = OperationEntryPoint.App,
+                    Source = sourceFile,
+                    Target = linkPath,
+                    Stats = new OperationStats { FilesLinked = 1 },
+                });
+            }
+            catch { }
+        }
+
         SummaryText = dryRun
             ? (destExisted
                 ? $"【试运行】将创建硬链接：{linkPath} -> {sourceFile}"
@@ -180,11 +217,11 @@ public partial class CloneViewModel : ObservableObject
         IOException io when io.HResult == unchecked((int)0x80070020) || io.Message.Contains("Win32 error 32")
             => ("文件正在使用中。", "另一个进程正打开着源或目标文件。请关闭后重试。"),
         UnauthorizedAccessException
-            => ("访问被拒绝。", ex.Message),
+            => ("访问被拒绝。", "Windows 拒绝写入该位置。请检查目标文件夹权限，或换一个有写入权限的文件夹后重试。"),
         InvalidOperationException
             => ("不允许的操作。", ex.Message),
         DirectoryNotFoundException
-            => ("未找到。", ex.Message),
+            => ("未找到路径。", ex.Message),
         _ => ($"错误：{ex.GetType().Name}", ex.Message),
     };
 

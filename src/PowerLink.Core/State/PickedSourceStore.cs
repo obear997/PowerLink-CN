@@ -12,7 +12,7 @@ public static class PickedSourceStore
     public static string DefaultStateFilePath { get; } =
         Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "PowerLink",
+            "PowerLink-CN",
             "picked.json");
 
     public static void Save(PickedSource picked, string? path = null)

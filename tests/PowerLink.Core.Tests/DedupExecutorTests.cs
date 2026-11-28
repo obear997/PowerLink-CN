@@ -194,7 +194,7 @@ public class DedupExecutorTests
 
         Assert.Equal(0, result.SuccessCount);
         Assert.Equal(1, result.FailureCount);
-        Assert.Contains("Duplicate content changed", result.Failures[0].Reason);
+        Assert.Contains("重复文件内容已变化", result.Failures[0].Reason);
         Assert.Equal(mutated, File.ReadAllBytes(dupPath));
     }
 
@@ -221,7 +221,7 @@ public class DedupExecutorTests
 
         Assert.Equal(0, result.SuccessCount);
         Assert.Equal(1, result.FailureCount);
-        Assert.Contains("Duplicate file replaced", result.Failures[0].Reason);
+        Assert.Contains("重复文件已被替换", result.Failures[0].Reason);
         Assert.Equal(content, File.ReadAllBytes(dupPath));
     }
 
@@ -246,7 +246,7 @@ public class DedupExecutorTests
 
         Assert.Equal(0, result.SuccessCount);
         Assert.Equal(1, result.FailureCount);
-        Assert.Contains("Canonical file replaced", result.Failures[0].Reason);
+        Assert.Contains("保留文件已被替换", result.Failures[0].Reason);
         Assert.True(File.Exists(dupPath));
         Assert.Equal(content, File.ReadAllBytes(dupPath));
     }
@@ -340,7 +340,7 @@ public class DedupExecutorTests
 
         Assert.Equal(0, result.SuccessCount);
         Assert.Equal(1, result.FailureCount);
-        Assert.Contains("Duplicate content changed", result.Failures[0].Reason);
+        Assert.Contains("重复文件内容已变化", result.Failures[0].Reason);
         Assert.Equal(mutated, File.ReadAllBytes(dupPath));
     }
 
@@ -377,7 +377,7 @@ public class DedupExecutorTests
 
         Assert.Equal(0, result.SuccessCount);
         Assert.Equal(1, result.FailureCount);
-        Assert.Contains("Canonical content changed", result.Failures[0].Reason);
+        Assert.Contains("保留文件内容已变化", result.Failures[0].Reason);
         Assert.True(File.Exists(dupPath), "Duplicate must survive when canonical fails verify.");
         Assert.Equal(content, File.ReadAllBytes(dupPath));
     }

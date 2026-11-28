@@ -15,7 +15,7 @@ public static class VelopackShellShim
     public static string StableShellExtDir { get; }
         = Path.Combine(
             Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "PowerLink", "shell");
+            "PowerLink-CN", "shell");
 
     public static string StableShellExtDllPath { get; }
         = Path.Combine(StableShellExtDir, "PowerLink.ShellExt.dll");
@@ -78,8 +78,8 @@ public static class VelopackShellShim
 
         if (proc.ExitCode != 0)
             throw new InvalidOperationException(
-                $"mklink /J failed (exit {proc.ExitCode}) creating junction " +
-                $"'{StableShellExtDir}' -> '{currentAppFolder}'. " +
+                $"mklink /J 失败（退出码 {proc.ExitCode}），创建联接 " +
+                $"'{StableShellExtDir}' -> '{currentAppFolder}'。 " +
                 $"stdout: {stdout.Trim()} stderr: {stderr.Trim()}");
     }
 

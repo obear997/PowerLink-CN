@@ -8,7 +8,7 @@ namespace PowerLink.App.Services;
 public sealed class UpdateService
 {
     // Gitea 仓库地址（Velopack 的 GiteaSource 会据此调用 /api/v1 接口）。
-    private const string RepoUrl = "https://gitea.obear.top/obear/PowerLink";
+    private const string RepoUrl = "https://gitea.obear.top/obear/PowerLink-CN";
 
     private readonly UpdateManager _manager;
 

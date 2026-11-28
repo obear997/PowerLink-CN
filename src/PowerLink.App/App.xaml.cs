@@ -59,7 +59,7 @@ public partial class App : Application
             _windows.Remove(window);
             // Unpackaged WinUI keeps the dispatcher running even after the
             // last window closes — explicitly exit so the process ends when
-            // the user has no PowerLink windows left.
+            // the user has no PowerLink-CN windows left.
             if (_windows.Count == 0) Exit();
         };
         _windows.Add(window);

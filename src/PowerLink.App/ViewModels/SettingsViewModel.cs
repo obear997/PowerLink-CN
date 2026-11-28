@@ -179,10 +179,11 @@ public partial class SettingsViewModel : ObservableObject
 
             Refresh();
             var layoutChanged = oldLayout != newLayout;
+            var layoutName = newLayout == ContextMenuLayout.Grouped ? "分组" : "平铺";
             OperationStatus = (installing, uninstalling, layoutChanged) switch
             {
                 (0, 0, false) => "无更改。",
-                (0, 0, true)  => $"布局已切换为 {newLayout}。重启资源管理器以生效。",
+                (0, 0, true)  => $"布局已切换为{layoutName}。重启资源管理器以生效。",
                 (_, 0, _)     => $"已安装 {installing} 个动作。重启资源管理器以查看。",
                 (0, _, _)     => $"已卸载 {uninstalling} 个动作。重启资源管理器以生效。",
                 _             => $"已安装 {installing} 个，卸载 {uninstalling} 个。重启资源管理器以生效。",
