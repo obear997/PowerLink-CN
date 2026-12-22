@@ -121,6 +121,7 @@ public static class OperationHistoryStore
                 OperationKind.Junction => VerifyJunction(entry),
                 OperationKind.HardlinkFile => VerifyHardlinkFile(entry),
                 OperationKind.Clone => VerifyClone(entry),
+                OperationKind.FileLink => VerifyFileLink(entry),
                 _ => OperationStatus.Unknown,
             };
         }
@@ -229,6 +230,28 @@ public static class OperationHistoryStore
         }
 
         return OperationStatus.Healthy;
+    }
+
+    private static OperationStatus VerifyFileLink(OperationHistoryEntry entry)
+    {
+        if (string.IsNullOrWhiteSpace(entry.Target))
+            return OperationStatus.Unknown;
+
+        try
+        {
+            if (!Win32SymbolicLink.PathExists(entry.Target))
+                return OperationStatus.Removed;
+
+            var info = Win32SymbolicLink.Read(entry.Target);
+            if (info is null || info.IsDirectory)
+                return OperationStatus.PartialBroken;
+
+            return info.IsTargetMissing ? OperationStatus.Dangling : OperationStatus.Healthy;
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            return OperationStatus.Unknown;
+        }
     }
 
     private static List<string> EnumerateSampleFiles(string rootDir, int maxCount)

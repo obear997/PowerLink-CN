@@ -24,6 +24,11 @@
                     <SymbolIcon Symbol="Folder"/>
                 </NavigationViewItem.Icon>
             </NavigationViewItem>
+            <NavigationViewItem Content="文件连接" Tag="filelink">
+                <NavigationViewItem.Icon>
+                    <SymbolIcon Symbol="Document"/>
+                </NavigationViewItem.Icon>
+            </NavigationViewItem>
             <NavigationViewItem Content="目录联接" Tag="junction">
                 <NavigationViewItem.Icon>
                     <SymbolIcon Symbol="Link"/>

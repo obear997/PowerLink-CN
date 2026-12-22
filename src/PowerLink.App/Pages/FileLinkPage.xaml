@@ -1,0 +1,57 @@
+<?xml version="1.0" encoding="utf-8"?>
+<Page
+    x:Name="PageRoot"
+    x:Class="PowerLink.App.Pages.FileLinkPage"
+    xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+    xmlns:vm="using:PowerLink.App.ViewModels"
+    Background="Transparent">
+
+    <Grid Padding="24" RowSpacing="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Grid.Row="0" Text="文件连接" Style="{ThemeResource TitleTextBlockStyle}"/>
+        <TextBlock Grid.Row="1" TextWrapping="Wrap" Opacity="0.7"
+                   Text="用 Windows 符号链接（symbolic link）为单个文件创建一个新的入口。它可跨本地卷，不是硬链接，也不是目录联接。若提示权限不足，请以管理员身份运行，或在 Windows 设置中开启「开发者模式」。"/>
+
+        <Grid Grid.Row="2" ColumnSpacing="8">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <TextBox Header="源文件（要链接到的文件）"
+                     Text="{x:Bind ViewModel.SourcePath, Mode=TwoWay}"
+                     PlaceholderText="例如：D:\示例\原始文件.dat"/>
+            <Button Grid.Column="1" VerticalAlignment="Bottom"
+                    Content="选择文件…"
+                    Command="{x:Bind ViewModel.PickSourceCommand}"/>
+        </Grid>
+
+        <TextBox Grid.Row="3"
+                 Header="链接位置（要创建的符号链接完整路径）"
+                 Text="{x:Bind ViewModel.LinkPath, Mode=TwoWay}"
+                 PlaceholderText="例如：C:\示例\我的文件连接.dat"/>
+
+        <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="12">
+            <Button Content="创建"
+                    Command="{x:Bind ViewModel.CreateCommand}"
+                    Style="{ThemeResource AccentButtonStyle}"/>
+            <Button Content="重置"
+                    Command="{x:Bind ViewModel.ResetCommand}"/>
+        </StackPanel>
+
+        <TextBlock Grid.Row="5" Text="{x:Bind ViewModel.StatusText, Mode=OneWay}" TextWrapping="Wrap"/>
+        <TextBlock Grid.Row="6" Text="{x:Bind ViewModel.SummaryText, Mode=OneWay}"
+                   FontWeight="SemiBold" TextWrapping="Wrap"
+                   FontFamily="Consolas" FontSize="13"/>
+    </Grid>
+</Page>

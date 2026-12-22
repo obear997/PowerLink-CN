@@ -356,7 +356,7 @@ public static class Program
         };
         var kindOpt = new Option<string?>("--type", "-t")
         {
-            Description = "按操作类型筛选：clone、junction、dedup、hardlink。",
+            Description = "按操作类型筛选：clone、junction、dedup、hardlink、filelink。",
         };
         var searchOpt = new Option<string?>("--search", "-s")
         {
@@ -537,7 +537,7 @@ public static class Program
         if (!TryParseOperationKind(kind, out var kindFilter))
         {
             ShellUi.ReportError("PowerLink-CN: 操作记录",
-                $"未知的操作类型：{kind}。可用值：clone、junction、dedup、hardlink。");
+                $"未知的操作类型：{kind}。可用值：clone、junction、dedup、hardlink、filelink。");
             return 1;
         }
 
@@ -707,6 +707,7 @@ public static class Program
             case "junction": kind = OperationKind.Junction; return true;
             case "dedup": kind = OperationKind.Dedup; return true;
             case "hardlink": kind = OperationKind.HardlinkFile; return true;
+            case "filelink": kind = OperationKind.FileLink; return true;
             default: return false;
         }
     }
@@ -717,6 +718,7 @@ public static class Program
         OperationKind.Junction => "目录联接",
         OperationKind.Dedup => "去重",
         OperationKind.HardlinkFile => "硬链接",
+        OperationKind.FileLink => "文件连接",
         _ => kind.ToString(),
     };
 

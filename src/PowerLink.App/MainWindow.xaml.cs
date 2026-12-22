@@ -196,6 +196,7 @@ public sealed partial class MainWindow : Window
         {
             "dedup" => typeof(DedupPage),
             "clone" => typeof(ClonePage),
+            "filelink" => typeof(FileLinkPage),
             "junction" => typeof(JunctionPage),
             "inspector" => typeof(InspectorPage),
             "history" => typeof(HistoryPage),

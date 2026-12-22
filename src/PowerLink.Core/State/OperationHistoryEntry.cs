@@ -6,6 +6,7 @@ public enum OperationKind
     Junction,
     Dedup,
     HardlinkFile,
+    FileLink,
 }
 
 public enum OperationEntryPoint

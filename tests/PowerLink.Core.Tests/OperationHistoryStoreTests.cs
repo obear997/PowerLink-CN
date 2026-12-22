@@ -756,6 +756,186 @@ public class OperationHistoryStoreTests
         Assert.Equal(OperationStatus.AuditOnly, status);
     }
 
+    // ---------- 状态核验：文件连接 ----------
+
+    [RequiresSymbolicLinkFact]
+    public void VerifyStatus_FileLinkHealthy()
+    {
+        using var temp = new TempDirectory();
+        var source = temp.CreateFile("source.bin", "payload");
+        var link = Path.Combine(temp.Path, "link.bin");
+        Win32SymbolicLink.CreateFileLink(link, source);
+
+        var status = OperationHistoryStore.VerifyStatus(new OperationHistoryEntry
+        {
+            Kind = OperationKind.FileLink,
+            Source = source,
+            Target = link,
+        });
+
+        Assert.Equal(OperationStatus.Healthy, status);
+    }
+
+    [RequiresSymbolicLinkFact]
+    public void VerifyStatus_FileLinkDanglingWhenTargetMissing()
+    {
+        using var temp = new TempDirectory();
+        var source = temp.CreateFile("source.bin", "payload");
+        var link = Path.Combine(temp.Path, "link.bin");
+        Win32SymbolicLink.CreateFileLink(link, source);
+        File.Delete(source);
+
+        var status = OperationHistoryStore.VerifyStatus(new OperationHistoryEntry
+        {
+            Kind = OperationKind.FileLink,
+            Source = source,
+            Target = link,
+        });
+
+        Assert.Equal(OperationStatus.Dangling, status);
+    }
+
+    [Fact]
+    public void VerifyStatus_FileLinkRemovedWhenLinkGone()
+    {
+        using var temp = new TempDirectory();
+
+        var status = OperationHistoryStore.VerifyStatus(new OperationHistoryEntry
+        {
+            Kind = OperationKind.FileLink,
+            Target = Path.Combine(temp.Path, "gone.bin"),
+        });
+
+        Assert.Equal(OperationStatus.Removed, status);
+    }
+
+    [Fact]
+    public void VerifyStatus_FileLinkPartialBrokenWhenReplacedByRegularFile()
+    {
+        using var temp = new TempDirectory();
+        var link = temp.CreateFile("link.bin", "now a plain file");
+
+        var status = OperationHistoryStore.VerifyStatus(new OperationHistoryEntry
+        {
+            Kind = OperationKind.FileLink,
+            Target = link,
+        });
+
+        Assert.Equal(OperationStatus.PartialBroken, status);
+    }
+
+    [Fact]
+    public void VerifyStatus_FileLinkPartialBrokenWhenLinkIsJunction()
+    {
+        using var temp = new TempDirectory();
+        var target = temp.CreateSubDirectory("target");
+        var link = Path.Combine(temp.Path, "link");
+        Win32Junction.Create(link, target);
+
+        var status = OperationHistoryStore.VerifyStatus(new OperationHistoryEntry
+        {
+            Kind = OperationKind.FileLink,
+            Target = link,
+        });
+
+        Assert.Equal(OperationStatus.PartialBroken, status);
+    }
+
+    [RequiresSymbolicLinkFact]
+    public void VerifyStatus_FileLinkPartialBrokenWhenLinkIsDirectorySymlink()
+    {
+        using var temp = new TempDirectory();
+        var target = temp.CreateSubDirectory("target");
+        var link = Path.Combine(temp.Path, "link");
+        SymbolicLinkTestHelper.CreateDirectorySymbolicLink(link, target);
+
+        var status = OperationHistoryStore.VerifyStatus(new OperationHistoryEntry
+        {
+            Kind = OperationKind.FileLink,
+            Target = link,
+        });
+
+        Assert.Equal(OperationStatus.PartialBroken, status);
+    }
+
+    [Fact]
+    public void VerifyStatus_FileLinkUnknownWhenTargetBlank()
+    {
+        var status = OperationHistoryStore.VerifyStatus(new OperationHistoryEntry
+        {
+            Kind = OperationKind.FileLink,
+            Target = "   ",
+        });
+
+        Assert.Equal(OperationStatus.Unknown, status);
+    }
+
+    [Fact]
+    public void VerifyStatus_FileLinkUnknownOnInvalidPath()
+    {
+        var status = OperationHistoryStore.VerifyStatus(new OperationHistoryEntry
+        {
+            Kind = OperationKind.FileLink,
+            Target = "\0bad",
+        });
+
+        Assert.Equal(OperationStatus.Unknown, status);
+    }
+
+    [RequiresSymbolicLinkFact]
+    public void VerifyStatus_FileLinkDoesNotModifyDisk()
+    {
+        using var temp = new TempDirectory();
+        var source = temp.CreateFile("source.bin", "payload");
+        var link = Path.Combine(temp.Path, "link.bin");
+        Win32SymbolicLink.CreateFileLink(link, source);
+        var before = File.GetAttributes(link);
+
+        var status = OperationHistoryStore.VerifyStatus(new OperationHistoryEntry
+        {
+            Kind = OperationKind.FileLink,
+            Source = source,
+            Target = link,
+        });
+
+        Assert.Equal(OperationStatus.Healthy, status);
+        Assert.Equal(before, File.GetAttributes(link));
+        Assert.Equal("payload", File.ReadAllText(link));
+        Assert.Equal("payload", File.ReadAllText(source));
+    }
+
+    [Fact]
+    public void Append_FileLinkSerializesAsString()
+    {
+        using var temp = new TempDirectory();
+        var path = HistoryPath(temp);
+
+        OperationHistoryStore.Append(new OperationHistoryEntry
+        {
+            Kind = OperationKind.FileLink,
+            EntryPoint = OperationEntryPoint.App,
+            Source = @"D:\data\a.bin",
+            Target = @"D:\links\a.bin",
+        }, path);
+
+        var line = Assert.Single(File.ReadAllLines(path));
+        Assert.Contains("\"kind\":\"FileLink\"", line);
+        Assert.DoesNotContain("HardlinkFile", line);
+
+        var loaded = Assert.Single(OperationHistoryStore.LoadAll(path));
+        Assert.Equal(OperationKind.FileLink, loaded.Kind);
+    }
+
+    [Fact]
+    public void OperationKind_FileLinkIsAppendedAtEnd()
+    {
+        Assert.Equal(0, (int)OperationKind.Clone);
+        Assert.Equal(1, (int)OperationKind.Junction);
+        Assert.Equal(2, (int)OperationKind.Dedup);
+        Assert.Equal(3, (int)OperationKind.HardlinkFile);
+        Assert.Equal(4, (int)OperationKind.FileLink);
+    }
+
     // ---------- 辅助 ----------
 
     private static DateTime Utc(int minuteOffset) =>

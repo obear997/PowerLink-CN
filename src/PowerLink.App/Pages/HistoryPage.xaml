@@ -19,7 +19,7 @@
 
         <TextBlock Grid.Row="0" Text="链接台账" Style="{ThemeResource TitleTextBlockStyle}"/>
         <TextBlock Grid.Row="1" TextWrapping="Wrap" Opacity="0.7"
-                   Text="这里记录本机执行过的克隆、目录联接、去重与硬链接操作，默认按时间倒序排列。状态核验只检查记录中的路径，不会扫描全盘。"/>
+                   Text="这里记录本机执行过的克隆、目录联接、去重、硬链接与文件连接操作，默认按时间倒序排列。状态核验只检查记录中的路径，不会扫描全盘。"/>
 
         <InfoBar Grid.Row="2" IsOpen="True" IsClosable="False" Severity="Informational"
                  Title="关于移除记录"
@@ -40,6 +40,7 @@
                 <ComboBoxItem Content="目录联接"/>
                 <ComboBoxItem Content="去重"/>
                 <ComboBoxItem Content="硬链接"/>
+                <ComboBoxItem Content="文件连接"/>
             </ComboBox>
 
             <ComboBox Grid.Column="1" Header="状态" MinWidth="130"

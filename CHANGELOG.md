@@ -4,6 +4,22 @@
 发布工作流会提取与所推送 tag 匹配的章节（例如 `v0.0.1` → `## [0.0.1]`），
 用作 Gitea Release 的正文。
 
+## [0.2.0] — 2026-12-23
+
+第三个自维护版本：在 0.1.0 基础上新增「文件连接」——为单个文件创建 Windows 符号链接并记入链接台账。
+
+### 新增
+
+- **「文件连接」—— 单文件符号链接（REQ-004）**：左侧导航在「克隆」与「目录联接」之间新增「文件连接」页面；
+  通过 `CreateSymbolicLinkW` 为单个文件创建 Windows 符号链接（可跨本地卷，开发者模式下可免提权），
+  创建成功后写入链接台账（`OperationKind.FileLink`）。链接台账新增「文件连接」操作类型与筛选，
+  状态核验覆盖正常 / 失效 / 已删除 / 部分损坏；CLI 支持 `history --type filelink`。
+
+### 质量
+
+- 新增 41 个 Core xUnit 用例（`Win32SymbolicLinkTests`、`FileLinkServiceTests`、`OperationHistoryStoreTests`
+  追加）。.NET 8 SDK 下 Core 测试项目编译通过（Linux 可执行的用例通过，Windows 专属用例未验证）。
+
 ## [0.1.0] — 2026-11-28
 
 第二个自维护版本。在 0.0.1 基础上完成「操作历史与链接台账」一期功能，并加入扫描导入、

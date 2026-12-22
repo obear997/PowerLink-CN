@@ -46,6 +46,7 @@ public partial class HistoryRecordViewModel : ObservableObject
         OperationKind.Junction => "目录联接",
         OperationKind.Dedup => "去重",
         OperationKind.HardlinkFile => "硬链接",
+        OperationKind.FileLink => "文件连接",
         _ => "未知操作",
     };
 
@@ -131,7 +132,7 @@ public partial class HistoryViewModel : ObservableObject
 
     [ObservableProperty] public partial string SearchText { get; set; }
 
-    /// <summary>0 全部 / 1 克隆 / 2 目录联接 / 3 去重 / 4 硬链接。</summary>
+    /// <summary>0 全部 / 1 克隆 / 2 目录联接 / 3 去重 / 4 硬链接 / 5 文件连接。</summary>
     [ObservableProperty] public partial int KindFilterIndex { get; set; }
 
     /// <summary>0 全部 / 1 正常 / 2 失效 / 3 部分损坏 / 4 已删除 / 5 仅审计。</summary>
@@ -150,7 +151,7 @@ public partial class HistoryViewModel : ObservableObject
     public Visibility BusyVisibility => IsBusy ? Visibility.Visible : Visibility.Collapsed;
 
     public string EmptyText => _all.Count == 0
-        ? "暂无操作记录。执行一次克隆、去重或创建目录联接后，记录会出现在这里。"
+        ? "暂无操作记录。执行一次克隆、去重、创建目录联接或文件连接后，记录会出现在这里。"
         : "没有符合条件的记录。调整筛选条件或搜索关键词后再试。";
 
     partial void OnSearchTextChanged(string value) => ApplyFilter();
@@ -341,6 +342,7 @@ public partial class HistoryViewModel : ObservableObject
         2 => row.Entry.Kind == OperationKind.Junction,
         3 => row.Entry.Kind == OperationKind.Dedup,
         4 => row.Entry.Kind == OperationKind.HardlinkFile,
+        5 => row.Entry.Kind == OperationKind.FileLink,
         _ => true,
     };
 
