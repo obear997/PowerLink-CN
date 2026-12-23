@@ -1,0 +1,4 @@
+# 打包产物走 Git LFS
+*.exe   filter=lfs diff=lfs merge=lfs -text
+*.zip   filter=lfs diff=lfs merge=lfs -text
+*.nupkg filter=lfs diff=lfs merge=lfs -text
