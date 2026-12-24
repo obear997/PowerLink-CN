@@ -59,20 +59,12 @@ public static class FileLinkService
                     FileLinkFailure.LinkPathExists,
                     $"链接位置已存在：'{linkFull}'。为避免覆盖，未做任何修改。");
 
-            foreach (var record in LoadFileLinkRecords(sourceFull, historyPath))
+            var existingLink = FindLiveLinkCore(sourceFull, historyPath);
+            if (existingLink is not null)
             {
-                var existingTarget = record.Target;
-                if (string.IsNullOrWhiteSpace(existingTarget))
-                    continue;
-
-                // 只有「仍然指向该源文件的文件型符号链接」才算已连接；
-                // 链接已被删除、被替换成普通文件，或已改指向别处时允许重建。
-                if (!IsLiveFileLinkTo(existingTarget, sourceFull))
-                    continue;
-
                 return Fail(
                     FileLinkFailure.AlreadyLinked,
-                    $"该文件已存在文件连接：'{existingTarget}'。为避免重复连接，未创建新的链接。");
+                    $"该文件已链接：'{existingLink}'。已阻止重复创建。");
             }
 
             var parent = Path.GetDirectoryName(linkFull);
@@ -128,6 +120,34 @@ public static class FileLinkService
         {
             return Fail(FileLinkFailure.Win32Error, ex.Message);
         }
+    }
+
+    /// <summary>
+    /// 查询该源文件当前是否已有仍然有效的文件连接；有则返回连接路径，否则返回 null。
+    /// 只读：不修改磁盘，也不改动台账。
+    /// </summary>
+    public static string? FindLiveLink(string? sourcePath, string? historyPath = null)
+    {
+        if (!TryNormalizeLocalPath(sourcePath ?? string.Empty, out var sourceFull))
+            return null;
+
+        return FindLiveLinkCore(sourceFull, historyPath);
+    }
+
+    private static string? FindLiveLinkCore(string sourceFull, string? historyPath)
+    {
+        foreach (var record in LoadFileLinkRecords(sourceFull, historyPath))
+        {
+            if (string.IsNullOrWhiteSpace(record.Target))
+                continue;
+
+            // 只有「仍然指向该源文件的文件型符号链接」才算已连接；
+            // 链接已被删除、被替换成普通文件，或已改指向别处时允许重建。
+            if (IsLiveFileLinkTo(record.Target, sourceFull))
+                return record.Target;
+        }
+
+        return null;
     }
 
     private static List<OperationHistoryEntry> LoadFileLinkRecords(string sourceFull, string? historyPath)

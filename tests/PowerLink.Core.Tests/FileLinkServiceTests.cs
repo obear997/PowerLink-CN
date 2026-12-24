@@ -298,10 +298,12 @@ public class FileLinkServiceTests
 
         Assert.True(FileLinkService.Create(source, firstLink, history).Success);
 
+        Assert.Equal(Path.GetFullPath(firstLink), FileLinkService.FindLiveLink(source, history));
+
         var second = FileLinkService.Create(source, secondLink, history);
 
         AssertFailure(second, FileLinkFailure.AlreadyLinked);
-        Assert.Contains("已存在文件连接", second.Message);
+        Assert.Contains("已链接", second.Message);
         Assert.False(Win32SymbolicLink.PathExists(secondLink));
         Assert.Single(OperationHistoryStore.LoadAll(history));
     }

@@ -41,12 +41,19 @@
                  Text="{x:Bind ViewModel.LinkPath, Mode=TwoWay}"
                  PlaceholderText="例如：C:\示例\我的文件连接.dat"/>
 
-        <StackPanel Grid.Row="4" Orientation="Horizontal" Spacing="12">
-            <Button Content="创建"
-                    Command="{x:Bind ViewModel.CreateCommand}"
-                    Style="{ThemeResource AccentButtonStyle}"/>
-            <Button Content="重置"
-                    Command="{x:Bind ViewModel.ResetCommand}"/>
+        <StackPanel Grid.Row="4" Spacing="12">
+            <InfoBar IsOpen="{x:Bind ViewModel.IsAlreadyLinked, Mode=OneWay}"
+                     IsClosable="False"
+                     Severity="Warning"
+                     Title="已链接"
+                     Message="{x:Bind ViewModel.LinkedMessage, Mode=OneWay}"/>
+            <StackPanel Orientation="Horizontal" Spacing="12">
+                <Button Content="创建"
+                        Command="{x:Bind ViewModel.CreateCommand}"
+                        Style="{ThemeResource AccentButtonStyle}"/>
+                <Button Content="重置"
+                        Command="{x:Bind ViewModel.ResetCommand}"/>
+            </StackPanel>
         </StackPanel>
 
         <TextBlock Grid.Row="5" Text="{x:Bind ViewModel.StatusText, Mode=OneWay}" TextWrapping="Wrap"/>

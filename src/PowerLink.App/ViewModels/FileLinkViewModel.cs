@@ -7,6 +7,8 @@ namespace PowerLink.App.ViewModels;
 
 public partial class FileLinkViewModel : ObservableObject
 {
+    public const string DefaultStatusText = "请选择要连接的源文件，并填写要创建的链接位置。";
+
     [ObservableProperty] public partial string? SourcePath { get; set; }
 
     [ObservableProperty] public partial string? LinkPath { get; set; }
@@ -15,9 +17,30 @@ public partial class FileLinkViewModel : ObservableObject
 
     [ObservableProperty] public partial string? SummaryText { get; set; }
 
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(LinkedMessage))]
+    [NotifyCanExecuteChangedFor(nameof(CreateCommand))]
+    public partial bool IsAlreadyLinked { get; set; }
+
+    [ObservableProperty]
+    [NotifyPropertyChangedFor(nameof(LinkedMessage))]
+    public partial string? ExistingLinkPath { get; set; }
+
+    /// <summary>「已链接」提示条文案。</summary>
+    public string LinkedMessage => string.IsNullOrWhiteSpace(ExistingLinkPath)
+        ? "该文件已链接，已阻止重复创建。"
+        : $"该文件已链接：{ExistingLinkPath}。已阻止重复创建。";
+
     public FileLinkViewModel()
     {
-        StatusText = "请选择要连接的源文件，并填写要创建的链接位置。";
+        StatusText = DefaultStatusText;
+    }
+
+    // 选中 / 粘贴源文件后立即查台账：已链接就提示并禁用「创建」。
+    partial void OnSourcePathChanged(string? value)
+    {
+        UpdateLinkedState();
+        StatusText = IsAlreadyLinked ? LinkedMessage : DefaultStatusText;
     }
 
     [RelayCommand]
@@ -27,7 +50,7 @@ public partial class FileLinkViewModel : ObservableObject
         if (path is not null) SourcePath = path;
     }
 
-    [RelayCommand]
+    [RelayCommand(CanExecute = nameof(CanCreate))]
     private void Create()
     {
         if (string.IsNullOrWhiteSpace(SourcePath) || string.IsNullOrWhiteSpace(LinkPath))
@@ -45,6 +68,9 @@ public partial class FileLinkViewModel : ObservableObject
                 SummaryText = $"{LinkPath}  →  {SourcePath}";
             else
                 SummaryText = null;
+
+            // 创建后立刻刷新，避免同一文件再次被创建。
+            UpdateLinkedState();
         }
         catch (Exception ex)
         {
@@ -53,12 +79,23 @@ public partial class FileLinkViewModel : ObservableObject
         }
     }
 
+    private void UpdateLinkedState()
+    {
+        var existing = FileLinkService.FindLiveLink(SourcePath);
+        ExistingLinkPath = existing;
+        IsAlreadyLinked = existing is not null;
+    }
+
+    private bool CanCreate() => !IsAlreadyLinked;
+
     [RelayCommand]
     private void Reset()
     {
         SourcePath = null;
         LinkPath = null;
         SummaryText = null;
-        StatusText = "请选择要连接的源文件，并填写要创建的链接位置。";
+        ExistingLinkPath = null;
+        IsAlreadyLinked = false;
+        StatusText = DefaultStatusText;
     }
 }
