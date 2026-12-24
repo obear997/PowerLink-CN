@@ -65,16 +65,14 @@ public static class FileLinkService
                 if (string.IsNullOrWhiteSpace(existingTarget))
                     continue;
 
-                // 同一链接位置的旧记录：该位置当前已不存在，属于失效记录，允许重建。
-                if (string.Equals(existingTarget, linkFull, StringComparison.OrdinalIgnoreCase))
+                // 只有「仍然指向该源文件的文件型符号链接」才算已连接；
+                // 链接已被删除、被替换成普通文件，或已改指向别处时允许重建。
+                if (!IsLiveFileLinkTo(existingTarget, sourceFull))
                     continue;
 
-                if (Win32SymbolicLink.PathExists(existingTarget))
-                {
-                    return Fail(
-                        FileLinkFailure.AlreadyLinked,
-                        $"该文件已存在文件连接：'{existingTarget}'。为避免重复连接，未创建新的链接。");
-                }
+                return Fail(
+                    FileLinkFailure.AlreadyLinked,
+                    $"该文件已存在文件连接：'{existingTarget}'。为避免重复连接，未创建新的链接。");
             }
 
             var parent = Path.GetDirectoryName(linkFull);
@@ -182,6 +180,39 @@ public static class FileLinkService
         catch (Exception)
         {
             // 旧记录清理失败不影响本次创建结果。
+        }
+    }
+
+    /// <summary>判断路径当前是否仍是指向 <paramref name="sourceFull"/> 的文件型符号链接。</summary>
+    private static bool IsLiveFileLinkTo(string linkPath, string sourceFull)
+    {
+        try
+        {
+            var info = Win32SymbolicLink.Read(linkPath);
+            if (info is null || info.IsDirectory)
+                return false;
+
+            return string.Equals(
+                NormalizeForCompare(info.TargetPath),
+                NormalizeForCompare(sourceFull),
+                StringComparison.OrdinalIgnoreCase);
+        }
+        catch (Exception ex) when (ex is IOException or UnauthorizedAccessException or ArgumentException or NotSupportedException)
+        {
+            return false;
+        }
+    }
+
+    private static string NormalizeForCompare(string path)
+    {
+        try
+        {
+            return Path.GetFullPath(path).TrimEnd(
+                Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
+        }
+        catch (Exception ex) when (ex is ArgumentException or NotSupportedException or PathTooLongException)
+        {
+            return path.TrimEnd(Path.DirectorySeparatorChar, Path.AltDirectorySeparatorChar);
         }
     }
 
