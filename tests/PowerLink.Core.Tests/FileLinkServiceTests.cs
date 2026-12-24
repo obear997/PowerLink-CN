@@ -284,4 +284,71 @@ public class FileLinkServiceTests
         Assert.Equal("payload", File.ReadAllText(link));
         Assert.Equal("payload", File.ReadAllText(source));
     }
+
+    // ---------- 防重复：同一源文件只允许一条有效文件连接 ----------
+
+    [RequiresSymbolicLinkFact]
+    public void Create_SameSourceWithLiveLink_ReturnsAlreadyLinked()
+    {
+        using var temp = new TempDirectory();
+        var source = temp.CreateFile("source.bin", "payload");
+        var firstLink = Path.Combine(temp.Path, "link-1.bin");
+        var secondLink = Path.Combine(temp.Path, "link-2.bin");
+        var history = HistoryPath(temp);
+
+        Assert.True(FileLinkService.Create(source, firstLink, history).Success);
+
+        var second = FileLinkService.Create(source, secondLink, history);
+
+        AssertFailure(second, FileLinkFailure.AlreadyLinked);
+        Assert.Contains("已存在文件连接", second.Message);
+        Assert.False(Win32SymbolicLink.PathExists(secondLink));
+        Assert.Single(OperationHistoryStore.LoadAll(history));
+    }
+
+    [RequiresSymbolicLinkFact]
+    public void Create_SameSourceAfterPreviousLinkRemoved_ReplacesOldRecord()
+    {
+        using var temp = new TempDirectory();
+        var source = temp.CreateFile("source.bin", "payload");
+        var firstLink = Path.Combine(temp.Path, "link-1.bin");
+        var secondLink = Path.Combine(temp.Path, "link-2.bin");
+        var history = HistoryPath(temp);
+
+        Assert.True(FileLinkService.Create(source, firstLink, history).Success);
+        File.Delete(firstLink);
+
+        var second = FileLinkService.Create(source, secondLink, history);
+
+        Assert.True(second.Success);
+        Assert.True(Win32SymbolicLink.PathExists(secondLink));
+        var entry = Assert.Single(OperationHistoryStore.LoadAll(history));
+        Assert.Equal(Path.GetFullPath(secondLink), entry.Target);
+    }
+
+    [RequiresSymbolicLinkFact]
+    public void Create_Success_RemovesPreExistingStaleDuplicateRecords()
+    {
+        using var temp = new TempDirectory();
+        var source = temp.CreateFile("source.bin", "payload");
+        var link = Path.Combine(temp.Path, "link.bin");
+        var history = HistoryPath(temp);
+
+        for (var i = 0; i < 3; i++)
+        {
+            OperationHistoryStore.Append(new OperationHistoryEntry
+            {
+                Kind = OperationKind.FileLink,
+                EntryPoint = OperationEntryPoint.App,
+                Source = Path.GetFullPath(source),
+                Target = Path.Combine(temp.Path, $"gone-{i}.bin"),
+            }, history);
+        }
+
+        var result = FileLinkService.Create(source, link, history);
+
+        Assert.True(result.Success);
+        var entry = Assert.Single(OperationHistoryStore.LoadAll(history));
+        Assert.Equal(Path.GetFullPath(link), entry.Target);
+    }
 }

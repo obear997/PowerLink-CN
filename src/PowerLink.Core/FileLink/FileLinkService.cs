@@ -15,6 +15,7 @@ public enum FileLinkFailure
     ParentDirectoryMissing,
     PrivilegeRequired,
     Win32Error,
+    AlreadyLinked,
 }
 
 public sealed record FileLinkCreateResult(
@@ -58,6 +59,24 @@ public static class FileLinkService
                     FileLinkFailure.LinkPathExists,
                     $"链接位置已存在：'{linkFull}'。为避免覆盖，未做任何修改。");
 
+            foreach (var record in LoadFileLinkRecords(sourceFull, historyPath))
+            {
+                var existingTarget = record.Target;
+                if (string.IsNullOrWhiteSpace(existingTarget))
+                    continue;
+
+                // 同一链接位置的旧记录：该位置当前已不存在，属于失效记录，允许重建。
+                if (string.Equals(existingTarget, linkFull, StringComparison.OrdinalIgnoreCase))
+                    continue;
+
+                if (Win32SymbolicLink.PathExists(existingTarget))
+                {
+                    return Fail(
+                        FileLinkFailure.AlreadyLinked,
+                        $"该文件已存在文件连接：'{existingTarget}'。为避免重复连接，未创建新的链接。");
+                }
+            }
+
             var parent = Path.GetDirectoryName(linkFull);
             if (string.IsNullOrEmpty(parent) || !Directory.Exists(parent))
                 return Fail(
@@ -77,21 +96,17 @@ public static class FileLinkService
                 return Fail(FileLinkFailure.Win32Error, ex.Message);
             }
 
+            var entry = new OperationHistoryEntry
+            {
+                Kind = OperationKind.FileLink,
+                EntryPoint = OperationEntryPoint.App,
+                Source = sourceFull,
+                Target = linkFull,
+            };
+
             try
             {
-                OperationHistoryStore.Append(new OperationHistoryEntry
-                {
-                    Kind = OperationKind.FileLink,
-                    EntryPoint = OperationEntryPoint.App,
-                    Source = sourceFull,
-                    Target = linkFull,
-                }, historyPath);
-
-                return new FileLinkCreateResult(
-                    true,
-                    FileLinkFailure.None,
-                    $"文件连接已创建：'{linkFull}' → '{sourceFull}'。",
-                    true);
+                OperationHistoryStore.Append(entry, historyPath);
             }
             catch (Exception ex)
             {
@@ -101,10 +116,72 @@ public static class FileLinkService
                     $"文件连接已创建，但写入链接台账失败：{ex.Message}",
                     false);
             }
+
+            // 台账写入成功后再清理同源 / 同位置的旧记录，保证失败时不会丢历史。
+            RemoveStaleFileLinkRecords(entry.Id, historyPath);
+
+            return new FileLinkCreateResult(
+                true,
+                FileLinkFailure.None,
+                $"文件连接已创建：'{linkFull}' → '{sourceFull}'。",
+                true);
         }
         catch (Exception ex) when (ex is ArgumentException or IOException or UnauthorizedAccessException or NotSupportedException)
         {
             return Fail(FileLinkFailure.Win32Error, ex.Message);
+        }
+    }
+
+    private static List<OperationHistoryEntry> LoadFileLinkRecords(string sourceFull, string? historyPath)
+    {
+        try
+        {
+            return OperationHistoryStore.LoadAll(historyPath)
+                .Where(e => e.Kind == OperationKind.FileLink
+                            && !string.IsNullOrWhiteSpace(e.Source)
+                            && string.Equals(e.Source, sourceFull, StringComparison.OrdinalIgnoreCase))
+                .ToList();
+        }
+        catch (Exception)
+        {
+            // 台账读取失败时按「没有历史记录」处理，不阻塞创建。
+            return [];
+        }
+    }
+
+    /// <summary>
+    /// 清理与刚写入记录重复的旧记录：同一源文件或同一链接位置的历史条目，
+    /// 避免台账里同一文件堆出多条「文件连接」。<paramref name="keepId"/> 保留不删。
+    /// </summary>
+    private static void RemoveStaleFileLinkRecords(Guid keepId, string? historyPath)
+    {
+        try
+        {
+            var entries = OperationHistoryStore.LoadAll(historyPath)
+                .Where(e => e.Kind == OperationKind.FileLink)
+                .ToList();
+
+            var current = entries.FirstOrDefault(e => e.Id == keepId);
+            if (current is null)
+                return;
+
+            var staleIds = entries
+                .Where(e => e.Id != keepId
+                            && ((!string.IsNullOrWhiteSpace(e.Source)
+                                 && !string.IsNullOrWhiteSpace(current.Source)
+                                 && string.Equals(e.Source, current.Source, StringComparison.OrdinalIgnoreCase))
+                                || (!string.IsNullOrWhiteSpace(e.Target)
+                                    && !string.IsNullOrWhiteSpace(current.Target)
+                                    && string.Equals(e.Target, current.Target, StringComparison.OrdinalIgnoreCase))))
+                .Select(e => e.Id)
+                .ToList();
+
+            if (staleIds.Count > 0)
+                OperationHistoryStore.RemoveByIds(staleIds, historyPath);
+        }
+        catch (Exception)
+        {
+            // 旧记录清理失败不影响本次创建结果。
         }
     }
 
