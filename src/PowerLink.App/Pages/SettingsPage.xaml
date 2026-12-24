@@ -352,6 +352,14 @@
                     <TextBlock Text="{x:Bind ViewModel.UpdateStatus, Mode=OneWay}"
                                Opacity="0.8" TextWrapping="Wrap"/>
 
+                    <StackPanel Spacing="6"
+                                Visibility="{x:Bind ViewModel.UpdateProgressVisibility, Mode=OneWay}">
+                        <TextBlock Text="{x:Bind ViewModel.UpdateSizeText, Mode=OneWay}" Opacity="0.8"/>
+                        <ProgressBar Value="{x:Bind ViewModel.UpdateDownloadPercent, Mode=OneWay}" Maximum="100"/>
+                        <TextBlock Text="{x:Bind ViewModel.UpdateDownloadDetail, Mode=OneWay}"
+                                   Opacity="0.8" FontFamily="Consolas"/>
+                    </StackPanel>
+
                     <StackPanel Orientation="Horizontal" Spacing="12">
                         <Button Command="{x:Bind ViewModel.CheckForUpdatesCommand}"
                                 Style="{ThemeResource AccentButtonStyle}">

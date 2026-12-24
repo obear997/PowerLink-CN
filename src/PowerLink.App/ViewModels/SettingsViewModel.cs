@@ -83,10 +83,18 @@ public partial class SettingsViewModel : ObservableObject
 
     [ObservableProperty] public partial string? UpdateStatus { get; set; }
 
+    [ObservableProperty] public partial double UpdateDownloadPercent { get; set; }
+    [ObservableProperty] public partial string? UpdateSizeText { get; set; }
+    [ObservableProperty] public partial string? UpdateDownloadDetail { get; set; }
+
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(CheckForUpdatesCommand))]
     [NotifyCanExecuteChangedFor(nameof(InstallUpdateCommand))]
+    [NotifyPropertyChangedFor(nameof(UpdateProgressVisibility))]
     public partial bool IsInstallingUpdate { get; set; }
+
+    public Visibility UpdateProgressVisibility =>
+        IsInstallingUpdate ? Visibility.Visible : Visibility.Collapsed;
 
     public Visibility InstallButtonVisibility =>
         IsUpdateAvailable && IsVelopackInstalled ? Visibility.Visible : Visibility.Collapsed;
@@ -395,7 +403,7 @@ public partial class SettingsViewModel : ObservableObject
                     _pendingUpdate = result.VelopackInfo;
                     IsUpdateAvailable = true;
                     UpdateStatus = IsVelopackInstalled
-                        ? $"有可用更新：v{result.AvailableVersion}。点击“立即安装”以应用。"
+                        ? $"有可用更新：v{result.AvailableVersion}（{FormatBytes(_pendingUpdate?.TargetFullRelease.Size ?? 0)}）。点击“立即安装”以应用。"
                         : $"有可用更新：v{result.AvailableVersion}。打开 Releases 页面获取 Setup.exe 或 Portable.zip。";
                     break;
                 case UpdateAvailability.Failed:
@@ -411,10 +419,17 @@ public partial class SettingsViewModel : ObservableObject
     {
         if (_pendingUpdate is null) return;
         IsInstallingUpdate = true;
-        UpdateStatus = "正在下载并应用… 应用将重启。";
+
+        var totalBytes = _pendingUpdate.TargetFullRelease.Size;
+        UpdateDownloadPercent = 0;
+        UpdateSizeText = $"更新包大小：{FormatBytes(totalBytes)}";
+        UpdateDownloadDetail = $"已下载 {FormatBytes(0)} / {FormatBytes(totalBytes)}（0%）";
+        UpdateStatus = "正在下载更新… 应用将重启。";
+
         try
         {
-            await _updateService.ApplyAsync(_pendingUpdate);
+            IProgress<int> progress = new Progress<int>(OnUpdateDownloadProgress);
+            await _updateService.ApplyAsync(_pendingUpdate, progress.Report);
             UpdateStatus = "重启未发生 —— 请重试或手动下载。";
         }
         catch (Exception ex)
@@ -422,6 +437,25 @@ public partial class SettingsViewModel : ObservableObject
             UpdateStatus = $"安装失败：{ex.Message}";
         }
         finally { IsInstallingUpdate = false; }
+    }
+
+    private void OnUpdateDownloadProgress(int percent)
+    {
+        percent = Math.Clamp(percent, 0, 100);
+        UpdateDownloadPercent = percent;
+
+        var totalBytes = _pendingUpdate?.TargetFullRelease.Size ?? 0;
+        var downloadedBytes = totalBytes * percent / 100;
+        UpdateDownloadDetail = $"已下载 {FormatBytes(downloadedBytes)} / {FormatBytes(totalBytes)}（{percent}%）";
+    }
+
+    private static string FormatBytes(long bytes)
+    {
+        string[] units = { "B", "KiB", "MiB", "GiB", "TiB" };
+        double size = bytes;
+        var unit = 0;
+        while (size >= 1024 && unit < units.Length - 1) { size /= 1024; unit++; }
+        return $"{size:F2} {units[unit]}";
     }
 
     [RelayCommand]

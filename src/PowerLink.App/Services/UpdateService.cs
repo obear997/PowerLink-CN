@@ -54,7 +54,7 @@ public sealed class UpdateService
         }
     }
 
-    public async Task ApplyAsync(UpdateInfo info)
+    public async Task ApplyAsync(UpdateInfo info, Action<int>? onProgress = null)
     {
         ArgumentNullException.ThrowIfNull(info);
         if (!IsVelopackInstalled)
@@ -62,7 +62,7 @@ public sealed class UpdateService
                 "ApplyAsync 需要应用运行在 Velopack 管理的安装目录中（Setup.exe 或 Portable.zip）。"
                 + "bin/ 下的开发构建无法自动更新。");
 
-        await _manager.DownloadUpdatesAsync(info).ConfigureAwait(false);
+        await _manager.DownloadUpdatesAsync(info, p => onProgress?.Invoke(p)).ConfigureAwait(false);
         _manager.ApplyUpdatesAndRestart(info);
     }
 
