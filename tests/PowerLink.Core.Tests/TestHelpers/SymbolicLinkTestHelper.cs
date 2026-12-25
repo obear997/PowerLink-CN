@@ -59,7 +59,7 @@ public static class SymbolicLinkTestHelper
     private const uint SymbolicLinkFlagAllowUnprivilegedCreate = 0x2;
 
     [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
+    [return: MarshalAs(UnmanagedType.U1)]
     private static extern bool CreateSymbolicLinkW(
         string lpSymlinkFileName, string lpTargetFileName, uint dwFlags);
 

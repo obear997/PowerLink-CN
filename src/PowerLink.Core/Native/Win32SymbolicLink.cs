@@ -198,7 +198,9 @@ public static class Win32SymbolicLink
     private static class NativeMethods
     {
         [DllImport("kernel32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-        [return: MarshalAs(UnmanagedType.Bool)]
+        // CreateSymbolicLinkW 返回 Win32 的 BOOLEAN（1 字节，typedef BYTE），不是 4 字节的 BOOL。
+        // 按 UnmanagedType.Bool 读会把 FALSE（如 1314 权限不足）误读成 TRUE。
+        [return: MarshalAs(UnmanagedType.U1)]
         internal static extern bool CreateSymbolicLinkW(
             string lpSymlinkFileName,
             string lpTargetFileName,

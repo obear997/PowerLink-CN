@@ -61,6 +61,28 @@ public class Win32SymbolicLinkTests
         Assert.Equal("source", File.ReadAllText(source));
     }
 
+    [Fact]
+    public void CreateFileLink_WithoutPrivilege_ThrowsInsteadOfReportingSuccess()
+    {
+        using var temp = new TempDirectory();
+        var source = temp.CreateFile("source.bin", "payload");
+        var link = Path.Combine(temp.Path, "link.bin");
+
+        try
+        {
+            Win32SymbolicLink.CreateFileLink(link, source);
+        }
+        catch (IOException)
+        {
+            // 无权限时必须抛异常，不能把失败的 CreateSymbolicLinkW 当作成功返回。
+            Assert.False(Win32SymbolicLink.PathExists(link));
+            return;
+        }
+
+        // 有权限的环境：返回成功时链接必须真的存在。
+        Assert.True(Win32SymbolicLink.PathExists(link));
+    }
+
     [RequiresSymbolicLinkFact]
     public void CreateFileLink_ChineseAndSpacePath_Works()
     {
