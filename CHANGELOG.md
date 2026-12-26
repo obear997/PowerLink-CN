@@ -4,7 +4,7 @@
 发布工作流会提取与所推送 tag 匹配的章节（例如 `v0.0.1` → `## [0.0.1]`），
 用作 GitHub Release 的正文。
 
-## [Unreleased]
+## [0.2.4] — 2026-12-26
 
 ### 变更
 
@@ -15,6 +15,11 @@
 - **应用内更新源改为 GitHub Releases**：`UpdateService` 的 `RepoUrl` 改为
   `https://github.com/obear997/PowerLink-CN`，更新源类型换成 `Velopack.Sources.GithubSource`；
   「打开 Releases 页面」随之指向 GitHub 的 `/releases/latest`。
+
+### 修复
+
+- **更新检查与「打开 Releases 页面」仍指向 Gitea**：v0.2.3 及更早的已发布构建尚未包含
+  GitHub 更新源改动；本版从 main 重新构建，检查更新与「打开 Releases 页面」统一指向 GitHub Releases。
 
 ### 文档与仓库
 
