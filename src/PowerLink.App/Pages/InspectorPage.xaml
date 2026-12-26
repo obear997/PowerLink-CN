@@ -81,6 +81,11 @@
         </Border>
 
         <StackPanel Grid.Row="5" Orientation="Horizontal" Spacing="12">
+            <CheckBox Content="扫描子目录"
+                      IsChecked="{x:Bind ViewModel.ScanSubdirectories, Mode=TwoWay}"
+                      IsEnabled="{x:Bind ViewModel.CanChangeScanOptions, Mode=OneWay}"
+                      VerticalAlignment="Center"
+                      ToolTipService.ToolTip="勾选时递归扫描所有子目录；取消后只扫描所选文件夹的顶层内容"/>
             <Button Command="{x:Bind ViewModel.ScanCommand}"
                     Style="{ThemeResource AccentButtonStyle}">
                 <StackPanel Orientation="Horizontal" Spacing="6">

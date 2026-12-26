@@ -18,7 +18,8 @@ public class FileScanner
         IEnumerable<string> roots,
         long minSizeBytes = 0,
         CancellationToken cancellationToken = default,
-        IProgress<ScanProgress>? progress = null)
+        IProgress<ScanProgress>? progress = null,
+        bool recurseSubdirectories = true)
     {
         ArgumentNullException.ThrowIfNull(roots);
         ArgumentOutOfRangeException.ThrowIfNegative(minSizeBytes);
@@ -28,7 +29,7 @@ public class FileScanner
 
         var enumerationOptions = new EnumerationOptions
         {
-            RecurseSubdirectories = true,
+            RecurseSubdirectories = recurseSubdirectories,
             IgnoreInaccessible = true,
             AttributesToSkip = FileAttributes.ReparsePoint,
             ReturnSpecialDirectories = false,

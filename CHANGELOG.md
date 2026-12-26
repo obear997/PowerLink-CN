@@ -6,6 +6,11 @@
 
 ## [Unreleased]
 
+### 新增
+
+- **链接检查器「扫描子目录」选项**：链接检查器页新增「扫描子目录」复选框（默认勾选）；取消勾选后，硬链接与目录联接的扫描只处理所选文件夹的顶层内容，不进入子目录。
+- **安装时可选安装目录**：新增 `PowerLink-CN-CustomSetup.cmd` / `PowerLink-CN-CustomSetup.ps1` 启动器（随 Release 发布）：双击后选择目录，再调用 `PowerLink-CN-win-Setup.exe --installto "<目录>"`；后续更新沿用所选目录。默认仍为 `%LocalAppData%\PowerLink-CN`。
+
 ### 文档与仓库
 
 - `docs/产品需求.md` 新增 `REQ-006`：安装时允许用户选择安装目录（待开发）。

@@ -83,6 +83,8 @@ Windows 对此没有一等公民式的解决方案。符号链接需要管理员
 - **`PowerLink-win-Setup.exe`** —— 安装程序。按用户安装（无需管理员），创建开始菜单项，注册到“添加/删除程序”。约 80 MB。
 - **`PowerLink-win-Portable.zip`** —— 解压到任意位置，运行 `PowerLink.exe`。在你选择启用 shell 集成之前不会留下任何注册表痕迹。约 80 MB。
 
+想自定义安装目录时：从同一 Release 下载 `PowerLink-CN-CustomSetup.cmd` 与 `PowerLink-CN-CustomSetup.ps1`，和 `PowerLink-CN-win-Setup.exe` 放在同一目录后双击 `.cmd`。它会先弹出目录选择框，再调用 `PowerLink-CN-win-Setup.exe --installto "<所选目录>"`；后续更新沿用该安装目录。默认的 Setup.exe 仍安装到 `%LocalAppData%\PowerLink-CN`。
+
 两者都由 [Velopack](https://velopack.io) 构建，共用同一套自动更新机制 —— 应用检查 GitHub Releases，下载新包，然后自我重启。除了安装痕迹之外，Setup.exe 和 Portable.zip 完全可互换。
 
 首次运行会触发 Windows SmartScreen（可执行文件尚未签名）—— 点击 **更多信息 → 仍要运行**。

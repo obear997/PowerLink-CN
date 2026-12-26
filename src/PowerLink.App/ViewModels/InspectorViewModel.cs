@@ -23,7 +23,13 @@ public partial class InspectorViewModel : ObservableObject
     [ObservableProperty]
     [NotifyCanExecuteChangedFor(nameof(ScanCommand))]
     [NotifyCanExecuteChangedFor(nameof(CancelCommand))]
+    [NotifyPropertyChangedFor(nameof(CanChangeScanOptions))]
     public partial bool IsScanning { get; set; }
+
+    [ObservableProperty]
+    public partial bool ScanSubdirectories { get; set; }
+
+    public bool CanChangeScanOptions => !IsScanning;
 
     [ObservableProperty] public partial string StatusText { get; set; }
     [ObservableProperty] public partial string? SummaryText { get; set; }
@@ -58,6 +64,7 @@ public partial class InspectorViewModel : ObservableObject
     public InspectorViewModel()
     {
         StatusText = "添加要检查的文件夹。";
+        ScanSubdirectories = true;
         Paths.CollectionChanged += (_, _) => ScanCommand.NotifyCanExecuteChanged();
         Groups.CollectionChanged += (_, _) => NotifyHeaderChanged();
         Junctions.CollectionChanged += (_, _) => NotifyHeaderChanged();
@@ -105,10 +112,12 @@ public partial class InspectorViewModel : ObservableObject
         _cts = new CancellationTokenSource();
         var progress = new Progress<ScanProgress>(OnProgress);
         var sw = Stopwatch.StartNew();
+        var scanSubdirectories = ScanSubdirectories;
 
         try
         {
-            var records = await _scanner.ScanAsync(Paths, minSizeBytes: 0, _cts.Token, progress);
+            var records = await _scanner.ScanAsync(
+                Paths, minSizeBytes: 0, _cts.Token, progress, recurseSubdirectories: scanSubdirectories);
 
             // Group by (volume, fileIndex) — same underlying physical file.
             // HardLinkCount from MFT tells us total links across the whole
@@ -123,7 +132,8 @@ public partial class InspectorViewModel : ObservableObject
 
             foreach (var g in groups) Groups.Add(g);
 
-            var junctions = await _junctionScanner.ScanAsync(Paths, _cts.Token);
+            var junctions = await _junctionScanner.ScanAsync(
+                Paths, _cts.Token, recurseSubdirectories: scanSubdirectories);
             foreach (var j in junctions.OrderBy(j => j.LinkPath, StringComparer.OrdinalIgnoreCase))
                 Junctions.Add(JunctionViewModel.FromInfo(j,
                     inLedger: OperationHistoryStore.Exists(OperationKind.Junction, j.LinkPath)));

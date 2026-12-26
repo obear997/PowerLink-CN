@@ -78,4 +78,21 @@ public class JunctionScannerTests
         var item = Assert.Single(result);
         Assert.True(item.IsTargetMissing);
     }
+
+    [Fact]
+    public async Task Scan_RecurseSubdirectoriesFalse_OnlyTopLevel()
+    {
+        using var temp = new TempDirectory();
+        var targetA = temp.CreateSubDirectory("targetA");
+        var targetB = temp.CreateSubDirectory("targetB");
+        var nested = temp.CreateSubDirectory("deeper/inner");
+        Win32Junction.Create(Path.Combine(temp.Path, "link-root"), targetA);
+        Win32Junction.Create(Path.Combine(nested, "link-nested"), targetB);
+
+        var scanner = new JunctionScanner();
+        var result = await scanner.ScanAsync(new[] { temp.Path }, recurseSubdirectories: false);
+
+        var item = Assert.Single(result);
+        Assert.EndsWith("link-root", item.LinkPath, StringComparison.OrdinalIgnoreCase);
+    }
 }

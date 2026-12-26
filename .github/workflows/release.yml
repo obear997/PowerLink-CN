@@ -195,3 +195,16 @@ jobs:
             gh release upload $tag $f.FullName --clobber
             if ($LASTEXITCODE -ne 0) { exit 1 }
           }
+
+          # REQ-006：上传自定义安装目录启动器（与 Setup.exe 同目录，双击 .cmd 选目录后
+          # 调用 Setup.exe --installto <目录>）。
+          $launcherFiles = Get-ChildItem tools/setup-custom -File
+          if ($launcherFiles.Count -ne 2) {
+            Write-Error "Expected 2 custom setup launcher files, found $($launcherFiles.Count)."
+            exit 1
+          }
+          foreach ($f in $launcherFiles) {
+            Write-Host "Uploading $($f.Name) ..."
+            gh release upload $tag $f.FullName --clobber
+            if ($LASTEXITCODE -ne 0) { exit 1 }
+          }

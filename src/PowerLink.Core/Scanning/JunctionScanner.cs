@@ -15,7 +15,8 @@ public class JunctionScanner
 
     public Task<IReadOnlyList<JunctionInfo>> ScanAsync(
         IEnumerable<string> roots,
-        CancellationToken cancellationToken = default)
+        CancellationToken cancellationToken = default,
+        bool recurseSubdirectories = true)
     {
         ArgumentNullException.ThrowIfNull(roots);
 
@@ -33,7 +34,7 @@ public class JunctionScanner
                     continue;
                 }
 
-                WalkForJunctions(root, results, cancellationToken);
+                WalkForJunctions(root, results, cancellationToken, recurseSubdirectories);
             }
 
             return results;
@@ -44,7 +45,8 @@ public class JunctionScanner
     // them instead of descending into them. EnumerationOptions with
     // AttributesToSkip=ReparsePoint would silently drop junctions, which is
     // the opposite of what we want here.
-    private void WalkForJunctions(string dir, List<JunctionInfo> results, CancellationToken ct)
+    private void WalkForJunctions(
+        string dir, List<JunctionInfo> results, CancellationToken ct, bool recurseSubdirectories)
     {
         IEnumerable<string> subdirs;
         try
@@ -91,7 +93,8 @@ public class JunctionScanner
                 continue;
             }
 
-            WalkForJunctions(sub, results, ct);
+            if (recurseSubdirectories)
+                WalkForJunctions(sub, results, ct, recurseSubdirectories);
         }
     }
 }

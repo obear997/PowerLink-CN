@@ -72,4 +72,18 @@ public class FileScannerTests
 
         Assert.Single(result);
     }
+
+    [Fact]
+    public async Task Scan_RecurseSubdirectoriesFalse_OnlyTopLevel()
+    {
+        using var temp = new TempDirectory();
+        temp.CreateFile("root.txt", "a");
+        temp.CreateFile("sub/a.txt", "b");
+
+        var scanner = new FileScanner();
+        var result = await scanner.ScanAsync(new[] { temp.Path }, recurseSubdirectories: false);
+
+        var item = Assert.Single(result);
+        Assert.EndsWith("root.txt", item.FullPath, StringComparison.OrdinalIgnoreCase);
+    }
 }
