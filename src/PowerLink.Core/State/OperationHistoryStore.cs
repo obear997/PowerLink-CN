@@ -19,11 +19,12 @@ public static class OperationHistoryStore
         Converters = { new JsonStringEnumConverter() },
     };
 
-    public static string DefaultHistoryFilePath { get; } =
-        Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "PowerLink-CN",
-            "history.jsonl");
+    static OperationHistoryStore()
+    {
+        AppDataPaths.MigrateLegacyFileIfNeeded("history.jsonl");
+    }
+
+    public static string DefaultHistoryFilePath { get; } = AppDataPaths.HistoryFile;
 
     public static void Append(OperationHistoryEntry entry, string? path = null)
     {

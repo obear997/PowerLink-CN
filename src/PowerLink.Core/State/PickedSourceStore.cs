@@ -9,11 +9,12 @@ public static class PickedSourceStore
         WriteIndented = true,
     };
 
-    public static string DefaultStateFilePath { get; } =
-        Path.Combine(
-            Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData),
-            "PowerLink-CN",
-            "picked.json");
+    static PickedSourceStore()
+    {
+        AppDataPaths.MigrateLegacyFileIfNeeded("picked.json");
+    }
+
+    public static string DefaultStateFilePath { get; } = AppDataPaths.PickedSourceFile;
 
     public static void Save(PickedSource picked, string? path = null)
     {

@@ -4,6 +4,14 @@
 发布工作流会提取与所推送 tag 匹配的章节（例如 `v0.0.1` → `## [0.0.1]`），
 用作 GitHub Release 的正文。
 
+## [0.2.5] — 2026-12-26
+
+### 修复
+
+- **安装/更新后链接台账丢失**：`OperationHistoryStore` / `PickedSourceStore` 的默认数据路径原在
+  `%LocalAppData%\PowerLink-CN`，与 Velopack 安装根目录重合，安装或更新会清掉该目录。现改到独立的
+  `%LocalAppData%\PowerLink-CN-Data`，并在启动时自动复制旧路径中尚存的 `history.jsonl` / `picked.json`。
+
 ## [0.2.4] — 2026-12-26
 
 ### 变更
