@@ -2,7 +2,24 @@
 
 本项目的版本变更记录。条目大体遵循 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/)。
 发布工作流会提取与所推送 tag 匹配的章节（例如 `v0.0.1` → `## [0.0.1]`），
-用作 Gitea Release 的正文。
+用作 GitHub Release 的正文。
+
+## [Unreleased]
+
+### 变更
+
+- **发布流水线迁移到 GitHub Actions**：新增 `.github/workflows/release.yml`（`on: push: tags: ['v*']`，
+  顶层 `permissions: contents: write`，`runs-on: windows-latest`，13 个步骤与旧发布工作流等价），用
+  `gh` CLI 创建 GitHub Release 并上传 `velopack-output` 的 6 个资产；删除旧发布工作流文件。
+  发布说明摘录找不到 `CHANGELOG.md` 对应小节时 `Write-Error` 并 `exit 1`，不再生成空正文 Release。
+- **应用内更新源改为 GitHub Releases**：`UpdateService` 的 `RepoUrl` 改为
+  `https://github.com/obear997/PowerLink-CN`，更新源类型换成 `Velopack.Sources.GithubSource`；
+  「打开 Releases 页面」随之指向 GitHub 的 `/releases/latest`。
+
+### 文档与仓库
+
+- `AGENTS.md`、`README.md`、`docs/使用说明书.md` 中现行的发布与更新源表述同步为 GitHub；
+  `docs/产品需求.md` 登记 `REQ-005`。
 
 ## [0.2.3] — 2026-12-26
 

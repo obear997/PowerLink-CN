@@ -8,7 +8,7 @@
 
 Windows 上的 NTFS 链接工具 —— 用硬链接就地合并重复文件，在不复制数据的情况下克隆目录，创建目录联接（junction）与单文件符号链接（文件连接），并且全部可以从资源管理器里直接调用。
 
-> **项目来源：** 本项目基于上游 [dawidope/PowerLink](https://github.com/dawidope/PowerLink) 改造扩展，集成了上游 **v0.5.2**（2026-06-17，提交 `3d77ea0`）的完整功能；并在此基础上做了中文本地化、Gitea Actions 发布流水线、窗口尺寸与构建兼容性等改动。
+> **项目来源：** 本项目基于上游 [dawidope/PowerLink](https://github.com/dawidope/PowerLink) 改造扩展，集成了上游 **v0.5.2**（2026-06-17，提交 `3d77ea0`）的完整功能；并在此基础上做了中文本地化、GitHub Actions 发布流水线、窗口尺寸与构建兼容性等改动。
 
 </div>
 
@@ -78,16 +78,16 @@ Windows 对此没有一等公民式的解决方案。符号链接需要管理员
 
 ## 下载
 
-[Releases](https://gitea.obear.top/obear/PowerLink-CN/releases) 页面上每个带 tag 的版本提供两种形式。两者都内置 .NET 8 运行时（无需单独安装），也都能在 设置 → 更新 里自动更新。
+[Releases](https://github.com/obear997/PowerLink-CN/releases) 页面上每个带 tag 的版本提供两种形式。两者都内置 .NET 8 运行时（无需单独安装），也都能在 设置 → 更新 里自动更新。
 
 - **`PowerLink-win-Setup.exe`** —— 安装程序。按用户安装（无需管理员），创建开始菜单项，注册到“添加/删除程序”。约 80 MB。
 - **`PowerLink-win-Portable.zip`** —— 解压到任意位置，运行 `PowerLink.exe`。在你选择启用 shell 集成之前不会留下任何注册表痕迹。约 80 MB。
 
-两者都由 [Velopack](https://velopack.io) 构建，共用同一套自动更新机制 —— 应用检查 Gitea Releases，下载新包，然后自我重启。除了安装痕迹之外，Setup.exe 和 Portable.zip 完全可互换。
+两者都由 [Velopack](https://velopack.io) 构建，共用同一套自动更新机制 —— 应用检查 GitHub Releases，下载新包，然后自我重启。除了安装痕迹之外，Setup.exe 和 Portable.zip 完全可互换。
 
 首次运行会触发 Windows SmartScreen（可执行文件尚未签名）—— 点击 **更多信息 → 仍要运行**。
 
-每个版本的整理版发布说明见 [CHANGELOG.md](CHANGELOG.md) 以及各个 Gitea release 页面（workflow 会自动提取对应章节）。
+每个版本的整理版发布说明见 [CHANGELOG.md](CHANGELOG.md) 以及各个 GitHub Release 页面（workflow 会自动提取对应章节）。
 
 ## 快速开始
 
@@ -229,9 +229,9 @@ tests/
 | CLI        | .NET 8 + System.CommandLine 3.0.0-preview                                             |
 | 核心引擎   | .NET 8；System.IO.Hashing（XxHash128）；Microsoft.Extensions.Logging.Abstractions     |
 | Shell 扩展 | 原生 C++ COM DLL（overlay / 拖放 / Win11 现代菜单），MSBuild（vcxproj）               |
-| 打包与更新 | Velopack 0.0.1298（Setup.exe / Portable.zip / 自动更新），更新源为 Gitea Releases     |
+| 打包与更新 | Velopack 0.0.1298（Setup.exe / Portable.zip / 自动更新），更新源为 GitHub Releases    |
 | 测试       | xUnit 2.5.3 + Microsoft.NET.Test.Sdk（Core）；C++ 控制台测试 exe（ShellExt 工具函数） |
-| CI / 发布  | Gitea Actions（`.gitea/workflows/release.yml`），tag `v*` 触发                        |
+| CI / 发布  | GitHub Actions（`.github/workflows/release.yml`），tag `v*` 触发                      |
 | 目标平台   | Windows 10 1809+（build 17763）/ Windows 11 22000+；x64、ARM64（仅编译）              |
 
 > 依赖版本以各 `.csproj` / `.vcxproj` 为准；如与实际不一致，以代码与工程文件为准并同步更新本表。
