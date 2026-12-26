@@ -6,6 +6,12 @@
 # Claude Code local state (per-user settings, agent worktrees, etc.)
 .claude/
 
+# 本地专属：AI 开发规范与 dev-team 内部过程文档，不随 GitHub 公开仓库发布
+/AGENTS.md
+/CLAUDE.md
+/.dsh/
+/.dev-team/
+
 # oh-my-claudecode local state (project memory, session traces, HUD state)
 .omc/
 
