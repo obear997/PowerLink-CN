@@ -33,7 +33,16 @@ public partial class JunctionPageViewModel : ObservableObject
     [RelayCommand]
     private async Task PickTargetAsync()
     {
-        var path = await PickerService.PickFolderAsync();
+        string? path;
+        try
+        {
+            path = await PickerService.PickFolderAsync();
+        }
+        catch (Exception ex)
+        {
+            StatusText = $"选择文件夹失败：{ex.Message}";
+            return;
+        }
         if (path is null) return;
 
         TargetPath = path;
@@ -50,8 +59,15 @@ public partial class JunctionPageViewModel : ObservableObject
     [RelayCommand]
     private async Task PickParentAsync()
     {
-        var path = await PickerService.PickFolderAsync();
-        if (path is not null) ParentPath = path;
+        try
+        {
+            var path = await PickerService.PickFolderAsync();
+            if (path is not null) ParentPath = path;
+        }
+        catch (Exception ex)
+        {
+            StatusText = $"选择文件夹失败：{ex.Message}";
+        }
     }
 
     [RelayCommand(CanExecute = nameof(CanCreate))]

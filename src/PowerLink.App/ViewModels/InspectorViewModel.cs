@@ -66,9 +66,16 @@ public partial class InspectorViewModel : ObservableObject
     [RelayCommand]
     private async Task AddFolderAsync()
     {
-        var path = await PickerService.PickFolderAsync();
-        if (path is not null && !Paths.Contains(path))
-            Paths.Add(path);
+        try
+        {
+            var path = await PickerService.PickFolderAsync();
+            if (path is not null && !Paths.Contains(path))
+                Paths.Add(path);
+        }
+        catch (Exception ex)
+        {
+            StatusText = $"选择文件夹失败：{ex.Message}";
+        }
     }
 
     [RelayCommand]
@@ -176,7 +183,16 @@ public partial class InspectorViewModel : ObservableObject
     private async Task RepairJunctionAsync(JunctionViewModel? jvm)
     {
         if (jvm is null) return;
-        var newTarget = await PickerService.PickFolderAsync();
+        string? newTarget;
+        try
+        {
+            newTarget = await PickerService.PickFolderAsync();
+        }
+        catch (Exception ex)
+        {
+            StatusText = $"选择文件夹失败：{ex.Message}";
+            return;
+        }
         if (newTarget is null) return;
 
         try

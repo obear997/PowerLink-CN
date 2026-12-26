@@ -85,9 +85,16 @@ public partial class DedupViewModel : ObservableObject
     [RelayCommand]
     private async Task AddFolderAsync()
     {
-        var path = await PickerService.PickFolderAsync();
-        if (path is not null && !Paths.Contains(path))
-            Paths.Add(path);
+        try
+        {
+            var path = await PickerService.PickFolderAsync();
+            if (path is not null && !Paths.Contains(path))
+                Paths.Add(path);
+        }
+        catch (Exception ex)
+        {
+            StatusText = $"选择文件夹失败：{ex.Message}";
+        }
     }
 
     [RelayCommand]

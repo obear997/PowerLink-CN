@@ -46,8 +46,15 @@ public partial class FileLinkViewModel : ObservableObject
     [RelayCommand]
     private async Task PickSourceAsync()
     {
-        var path = await PickerService.PickFileAsync();
-        if (path is not null) SourcePath = path;
+        try
+        {
+            var path = await PickerService.PickFileAsync();
+            if (path is not null) SourcePath = path;
+        }
+        catch (Exception ex)
+        {
+            StatusText = $"选择文件失败：{ex.Message}";
+        }
     }
 
     [RelayCommand(CanExecute = nameof(CanCreate))]

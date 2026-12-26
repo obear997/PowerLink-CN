@@ -51,22 +51,43 @@ public partial class CloneViewModel : ObservableObject
     [RelayCommand]
     private async Task PickSourceFolderAsync()
     {
-        var path = await PickerService.PickFolderAsync();
-        if (path is not null) SourcePath = path;
+        try
+        {
+            var path = await PickerService.PickFolderAsync();
+            if (path is not null) SourcePath = path;
+        }
+        catch (Exception ex)
+        {
+            StatusText = $"选择文件夹失败：{ex.Message}";
+        }
     }
 
     [RelayCommand]
     private async Task PickSourceFileAsync()
     {
-        var path = await PickerService.PickFileAsync();
-        if (path is not null) SourcePath = path;
+        try
+        {
+            var path = await PickerService.PickFileAsync();
+            if (path is not null) SourcePath = path;
+        }
+        catch (Exception ex)
+        {
+            StatusText = $"选择文件失败：{ex.Message}";
+        }
     }
 
     [RelayCommand]
     private async Task PickDestAsync()
     {
-        var path = await PickerService.PickFolderAsync();
-        if (path is not null) DestPath = path;
+        try
+        {
+            var path = await PickerService.PickFolderAsync();
+            if (path is not null) DestPath = path;
+        }
+        catch (Exception ex)
+        {
+            StatusText = $"选择文件夹失败：{ex.Message}";
+        }
     }
 
     [RelayCommand(CanExecute = nameof(CanRun))]
