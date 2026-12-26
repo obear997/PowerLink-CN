@@ -4,6 +4,17 @@
 发布工作流会提取与所推送 tag 匹配的章节（例如 `v0.0.1` → `## [0.0.1]`），
 用作 Gitea Release 的正文。
 
+## [0.2.3] — 2026-12-26
+
+### 修复
+
+- **管理员身份运行时点「选择文件…」闪退**：`PickerService` 改用 Win32 `IFileOpenDialog`
+  （Common Item Dialog）。原先用的 WinRT `Windows.Storage.Pickers.FileOpenPicker` / `FolderPicker`
+  在管理员（提权）进程中会抛 COMException（0x80004005），未处理异常导致应用直接闪退；
+  新对话框在提权与非提权进程下都能正常弹出。覆盖克隆、去重、检查器、目录联接、文件连接页的
+  全部 9 个选择文件 / 文件夹按钮。
+- 所有 picker 调用点补 try/catch：选择失败时在状态栏显示「选择文件失败：…」提示，不再闪退。
+
 ## [0.2.2] — 2026-12-25
 
 ### 修复
