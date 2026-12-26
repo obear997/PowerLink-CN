@@ -19,7 +19,7 @@
 
   <Identity Name="PowerLink.ModernMenu"
             Publisher="CN=PowerLinkDev"
-            Version="0.2.5.0"
+            Version="0.2.6.0"
             ProcessorArchitecture="x64" />
 
   <Properties>
