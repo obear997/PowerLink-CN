@@ -182,8 +182,9 @@ public class Win32SymbolicLinkTests
         File.Delete(source);
 
         Assert.True(Win32SymbolicLink.PathExists(link));
-        // 关键：悬空符号链接的 File.Exists 为 false，这正是不能用 File.Exists 的原因。
-        Assert.False(File.Exists(link));
+        // Windows 上 File.Exists 对悬空符号链接返回 true（只看链接自身属性），不能拿它判断目标是否存在；
+        // 悬空判定看 Win32SymbolicLink.Read 的 IsTargetMissing。
+        Assert.True(Win32SymbolicLink.Read(link)!.IsTargetMissing);
     }
 
     [Fact]

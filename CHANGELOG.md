@@ -26,6 +26,11 @@
 - `AGENTS.md`、`README.md`、`docs/使用说明书.md` 中现行的发布与更新源表述同步为 GitHub；
   `docs/产品需求.md` 登记 `REQ-005`。
 
+### 质量
+
+- 修正 `Win32SymbolicLinkTests.PathExists_TrueForDanglingSymlink` 的错误断言：Windows 上悬空符号链接的
+  `File.Exists` 返回 true，改为验证 `Win32SymbolicLink.Read` 的 `IsTargetMissing`。
+
 ## [0.2.3] — 2026-12-26
 
 ### 修复
